@@ -12,11 +12,11 @@ The project explores a problem that is easy to underestimate when building busin
 
 ## Data and business context
 
-The project represents a fictional SaaS company providing digital learning products to schools and school districts. The data is illustrative and should not be interpreted as the financial or operational performance of any real company.
+The project represents a fictional SaaS company providing digital learning products to schools and school districts. **The data is illustrative and should not be interpreted as the financial or operational performance of any real company.**
 
 Three characteristics of the education business shape the analytical model:
 
-- **Customers are not necessarily the users of the product.** A state department of education may purchase subscriptions on behalf of multiple school districts, while the districts and their schools use the product. Financial performance is therefore analyzed in the context of the purchasing customer, and adoption in the context of the organizations actually using the software.
+- **Customers are not necessarily the users of the product.** A high level organization may purchase subscriptions on behalf of multiple school districts, while the districts and their schools use the product. Financial performance is therefore analyzed in the context of the purchasing customer, and adoption in the context of the organizations actually using the software.
 - **The business is highly seasonal.** Both the fiscal and academic year run from July through June. Subscription purchases, renewals, and classroom activity follow the school calendar. Comparing August with July, for example, may say more about the start of the school year than about business growth. Year-over-year comparisons for the same month or equivalent year-to-date period provide a much more meaningful benchmark.
 - **Licenses are an estimate of the potential student population, not an enforced seat limit.** The licensed capacity provides a reference point for evaluating how much of the intended audience has been reached.
 
@@ -64,15 +64,41 @@ The following diagrams show the individual subject areas of the same semantic mo
 
 ## Revenue and retention
 
-### Bookings: monthly activity and fiscal year-to-date performance
+### Bookings: sales performance and seasonality
 
-Bookings describe the commercial activity of the business. The data distinguishes new business, upsells, and renewals, as well as recurring and non-recurring sales.
+Bookings reflect the commercial performance of the business, capturing sales commitments at the opportunity line-item level. This granularity allows financial results to be analyzed across customers, geographic regions, fiscal periods, and sales categories.
 
-The model contains both incremental monthly booking records and cumulative fiscal-year booking records. Monthly bookings can be summed across periods, while cumulative bookings must be evaluated at the closing month of the period being reported. Summing a series of fiscal YTD balances would count the same sales repeatedly.
+Bookings are classified along two business dimensions:
 
-The DAX measures distinguish the underlying record types, so the same fact table can support monthly activity, cumulative performance, and comparisons with previous fiscal years.
+- **Sales activity:** new business, upsell, and renewal.
+- **Revenue nature:** recurring and non-recurring sales.
+
+In educational technology, sales activity is highly seasonal, following school purchasing cycles, budget allocations, and academic calendars. Comparing the same fiscal periods across multiple years provides a more meaningful understanding of business performance than comparing consecutive months.
+
+The report offers two complementary analytical perspectives:
+
+#### Booking Trends
+
+Monthly and fiscal year-to-date bookings across multiple fiscal years reveal seasonal patterns, historical performance, and changes in sales momentum.
 
 ![Booking Trends](docs/images/08-booking-trends.png)
+
+#### Booking Monthly Explorer
+
+A monthly breakdown of bookings by sales classification reveals the composition of sales, distinguishing customer acquisition, expansion, and renewal activity, as well as recurring and non-recurring business.
+
+![Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png)
+#### Booking Trends
+
+Monthly and fiscal year-to-date bookings across multiple fiscal years reveal seasonal patterns, historical performance, and changes in sales momentum.
+
+![Booking Trends](docs/images/08-booking-trends.png)
+
+#### Booking Monthly Explorer
+
+A monthly breakdown of bookings by sales classification reveals the composition of sales, distinguishing customer acquisition, expansion, and renewal activity, as well as recurring and non-recurring business.
+
+![Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png)
 
 ### Why three versions of ARR?
 
@@ -96,17 +122,7 @@ These are alternative interpretations of the same recurring revenue base, not se
 
 ARR is a **semi-additive measure**. Opportunity-line amounts belonging to the same ARR perspective and reporting month can be aggregated, but monthly balances cannot be added across time. A fiscal-year ARR figure represents the closing balance, not the sum of twelve month-end balances.
 
-The distinction between balances and movements is also reflected in the fact tables:
 
-| Metric | Aggregation over time |
-| --- | --- |
-| Monthly bookings | Sum incremental booking activity. |
-| Fiscal YTD bookings | Use the cumulative value at the selected closing month. |
-| ARR | Use the closing month-end balance for one ARR perspective. |
-| ARR movements | Sum the relevant incremental changes over the observation period. |
-| Customers | Count distinct purchasing customers in the applicable ARR snapshot. |
-
-Record-type filters prevent balance records, accumulated values, and incremental movements from being mixed in the same measure.
 
 ### Understanding changes in ARR
 
@@ -133,7 +149,11 @@ GDR = (Opening ARR - Revenue Losses) / Opening ARR
 
 The movement-based definitions exclude new business; the reduction amounts in these formulas are expressed as positive losses. Preliminary and Backdated ARR are used for retention analysis, providing operational and retrospectively adjusted views of the existing revenue base.
 
-An additional challenge is presenting a rolling retention trend while the report has a single-select end-month slicer. A disconnected month axis allows the chart to display twelve historical points, each with its own twelve-month opening-balance lookup and movement window. Consequently, a twelve-point retention chart requires almost two years of underlying ARR history.
+An additional challenge is presenting a rolling retention trend while maintaining a single-select month slicer. The selected month represents the reporting period as of which retention is evaluated and serves as the endpoint of the trailing 12-month trend.
+
+Each point on the trend requires its own 12-month historical lookback, independently of the month selected in the slicer. This requires separating the reporting period selection from the chart's time axis and the historical calculation window.
+
+A disconnected month axis allows the chart to display twelve historical points, each with its own twelve-month opening-balance lookup and movement window. Consequently, a twelve-point retention chart requires almost two years of underlying ARR history.
 
 ![TTM ARR and Retention](docs/images/03-ttm-arr-and-retention.png)
 
@@ -145,13 +165,13 @@ The report therefore gives the analyst control over which opportunities particip
 
 An opportunity/month can have several audit issue assignments and multiple corresponding ARR fact records. This is why `FACT_ARR` and `DIM_ARR_AUDIT` have a many-to-many relationship, with `DIM_ARR_ISSUE` providing the issue descriptions used in the report.
 
-A physical join at this grain could multiply financial amounts. The relationship is used to filter the relevant ARR records rather than to treat each issue assignment as a separate financial transaction. Issue categories can overlap, so amounts associated with individual issues should not be added together to obtain a total.
+A physical join at this grain could multiply financial amounts. The relationship is used to filter the relevant ARR records rather than to treat each issue assignment as a separate financial transaction. 
 
 ## Product usage and licensing
 
 ### Non-additive usage across organizational levels and products
 
-A student can launch multiple lessons, be active in multiple months, and appear in more than one organizational grouping over time. The distinct number of students in a district is therefore not generally obtainable by summing school-level distinct counts. Similarly, the number of students active since the beginning of the school year cannot be calculated by adding monthly active student counts.
+A student can launch multiple lessons, be active in multiple months, and attend more than one school in different districts or states. The distinct number of students in a district is therefore not generally obtainable by summing school-level distinct counts. Similarly, the number of students active since the beginning of the school year cannot be calculated by adding monthly active student counts.
 
 Product usage introduces another complication: a lesson may belong to several products or learning paths. A single launch can therefore contribute to multiple product categories. Neither student counts nor lesson launches can be summed across overlapping products to calculate overall usage.
 
@@ -175,9 +195,9 @@ The Product Adoption & Engagement page uses individual product bars and a scatte
 
 ### Adoption, engagement, and estimated license utilization
 
-Adoption describes how many students the product reaches; engagement describes how actively those students use it. The model exposes distinct active students, lesson launches, and launches per student at monthly and SYTD scope. Newly active districts are identified by comparing district activity in the current and preceding months. This measures a change in usage status, not necessarily a new customer acquisition.
+Adoption describes how many students have used the product, while engagement describes how actively they use it. The model exposes distinct active students, lesson launches, and launches per student at monthly and SYTD scope. Newly active districts are identified by comparing district activity in the current and preceding months. This measures a change in usage status, not necessarily a new customer acquisition.
 
-Because the purchasing customer may be a state-level organization rather than an individual district, financial customer counts are not a substitute for adoption metrics. Licensing and usage are compared at a compatible organizational level, independently of who purchased the subscription.
+Because the purchasing customer may be a higher-level organization rather than an individual district, financial customer counts are not a substitute for adoption metrics. Licensing and usage are compared at a compatible organizational level, independently of who purchased the subscription.
 
 ```text
 Launches per Student = Lesson Launches / Active Students
