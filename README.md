@@ -88,17 +88,7 @@ Monthly and fiscal year-to-date bookings across multiple fiscal years reveal sea
 A monthly breakdown of bookings by sales classification reveals the composition of sales, distinguishing customer acquisition, expansion, and renewal activity, as well as recurring and non-recurring business.
 
 ![Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png)
-#### Booking Trends
 
-Monthly and fiscal year-to-date bookings across multiple fiscal years reveal seasonal patterns, historical performance, and changes in sales momentum.
-
-![Booking Trends](docs/images/08-booking-trends.png)
-
-#### Booking Monthly Explorer
-
-A monthly breakdown of bookings by sales classification reveals the composition of sales, distinguishing customer acquisition, expansion, and renewal activity, as well as recurring and non-recurring business.
-
-![Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png)
 
 ### Why three versions of ARR?
 
