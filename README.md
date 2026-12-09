@@ -1,118 +1,116 @@
 # Power BI SaaS Analytics
 
-**A semantic-model-driven analytics solution for a fictional educational technology (EdTech) SaaS company.**
+A Power BI analytics solution for an educational technology (EdTech) subscription business, bringing together bookings, recurring revenue, customer retention, product adoption, and engagement in a shared semantic model.
 
-Designed and developed by **Kateryna (Kate) Drogaieva**.
+The project explores a problem that is easy to underestimate when building business intelligence reports: metrics that look straightforward on a dashboard often require very different rules for calculating, aggregating, and interpreting the underlying data.
 
-This portfolio project demonstrates how financial, customer, licensing, and product usage data can be integrated into a single Power BI semantic model. The emphasis is on business metric definitions, correct aggregation behavior, time intelligence, and reusable DAX logic, rather than on report design alone.
+**Technology:** Power BI Desktop · Power Query (M) · DAX · PBIP · TMDL · PBIR
 
-**Technology:** Microsoft Power BI Desktop · Power Query (M) · DAX · Power BI Project (PBIP) · TMDL · PBIR
-
-[View the complete 14-page Power BI report (PDF)](docs/SaaS%20Analytics%20Report.pdf) | [Report gallery](#report-gallery) | [Semantic model](#semantic-model-architecture) | [Business metrics](#business-metrics-and-aggregation-rules)
-
-## Executive overview
+[Complete report (PDF)](docs/SaaS%20Analytics%20Report.pdf) · [Semantic model](#semantic-model) · [Revenue and retention](#revenue-and-retention) · [Product usage](#product-usage-and-licensing) · [Report gallery](#report-gallery)
 
 ![Executive Overview](docs/images/02-executive-overview.png)
 
-The report integrates bookings, recurring revenue, customer retention, student adoption, engagement, and estimated license utilization. Financial and product metrics share common business and fiscal context while retaining their own fact grains and aggregation rules.
-
 ## Data and business context
 
-The demonstration represents a subscription-based digital learning business serving schools and school districts. Financial values have been randomly adjusted at the account level; customer and district names displayed in the report are masked. The report is intended for demonstration and educational purposes, not as a statement of the financial or operational performance of any real company.
+The project represents a fictional SaaS company providing digital learning products to schools and school districts. The data is illustrative and should not be interpreted as the financial or operational performance of any real company.
 
-The fiscal and academic year runs from **July through June**. The month-end date is the common reporting time key. A conformed account dimension provides customer, district, school, and geographic context across the subject areas.
+Three characteristics of the education business shape the analytical model:
 
-Source data consists of prepared financial and operational extracts loaded through Power Query. Large event-level product usage data is represented by pre-aggregated monthly snapshots rather than imported at individual lesson-event grain.
+- **Customers are not necessarily the users of the product.** A state department of education may purchase subscriptions on behalf of multiple school districts, while the districts and their schools use the product. Financial performance is therefore analyzed in the context of the purchasing customer, and adoption in the context of the organizations actually using the software.
+- **The business is highly seasonal.** Both the fiscal and academic year run from July through June. Subscription purchases, renewals, and classroom activity follow the school calendar. Comparing August with July, for example, may say more about the start of the school year than about business growth. Year-over-year comparisons for the same month or equivalent year-to-date period provide a much more meaningful benchmark.
+- **Licenses are an estimate of the potential student population, not an enforced seat limit.** The licensed capacity provides a reference point for evaluating how much of the intended audience has been reached.
 
-**Data availability:** This is a source-code and documentation portfolio, not a self-contained downloadable dataset. No source CSV or Parquet files, imported model caches, or data-bearing PBIX files are distributed. The report PDF and images show illustrative results; the project cannot refresh or reproduce those results without compatible source data.
+The financial datasets retain opportunity-line-level detail, allowing bookings and ARR to be aggregated in Power BI by customer, period, geography, and business classification. Product usage follows a different approach.
 
-## Semantic model architecture
+The volume of lesson-level activity makes importing raw events into a reporting model impractical for this use case. Instead, monthly and school-year-to-date usage metrics are calculated upstream at the organizational, geographic, product, and grade levels required for analysis. This keeps the reporting dataset manageable, avoids expensive repeated distinct-count calculations, and, importantly, keeps individual student identities and activity histories out of Power BI. There is no need for a business analyst to have access to identifiable student records to understand product adoption.
 
-The model uses a constellation of fact tables sharing conformed dimensions. The domain-specific model diagrams below show relationships without requiring the reader to inspect the entire model at once.
+The trade-off is analytical flexibility: exact distinct counts are available for the combinations and levels calculated upstream. Arbitrary subsets of overlapping populations cannot necessarily be combined into an exact distinct total without returning to the underlying data.
 
-| Model object | Purpose / logical grain |
+## Semantic model
+
+The model integrates several business processes with different grains through shared account and month dimensions. It is a fact constellation rather than a single star schema. Each fact table retains the detail and aggregation behavior appropriate to its subject area.
+
+| Table | Business content and grain |
 | --- | --- |
-| `DIM_ACCOUNT` | Account and conformed customer/district/school context, including geography. |
-| `DIM_MONTH` | Monthly calendar, fiscal year, fiscal month, and calendar reporting attributes. |
-| `FACT_BOOKING` | Account-related booking records by month, business class, and record type. |
-| `FACT_ARR` | Opportunity/account-related ARR snapshots and movements by month, ARR type, and record type. |
-| `FACT_USAGE_SNAPSHOTS` | Pre-calculated usage at monthly and school-year-to-date scope, across geographic levels, grades, and product categories. |
-| `FACT_LICENSE_MONTHLY` | Licensed student capacity by district and month. |
-| `DIM_ARR_AUDIT` | ARR audit assignments associated with opportunity/month records; multiple issues may apply to a single opportunity. |
-| `DIM_ARR_ISSUE` | Issue identifiers, categories, and business-facing issue descriptions. |
-| `RPT_*` | Presentation-specific selectors, axes, and helper tables that support report interactions. |
+| `DIM_ACCOUNT` | Customer, district, school, and geographic attributes, providing both commercial and usage-related organizational context. |
+| `DIM_MONTH` | Month-end reporting dates and calendar, fiscal, and academic year attributes. |
+| `FACT_BOOKING` | Opportunity-line-level booking data by reporting month, business classification, and record type. |
+| `FACT_ARR` | Opportunity-line-level recurring revenue snapshots and movements by reporting month, ARR type, and record type. |
+| `DIM_ARR_AUDIT` | Audit issue assignments associated with opportunity/month records. |
+| `DIM_ARR_ISSUE` | Business-facing descriptions and classifications of ARR audit issues. |
+| `FACT_USAGE_SNAPSHOTS` | Pre-calculated monthly and school-year-to-date usage metrics for supported organizational levels, products, and grades. |
+| `FACT_LICENSE_MONTHLY` | Estimated licensed student capacity by district and month. |
+| `RPT_*` | Presentation-specific tables supporting selectors, custom chart axes, and report calculations. |
 
-The descriptions above are logical business grains, not assertions about physical primary-key uniqueness.
+These are logical descriptions of the data, not declarations of physical primary keys.
 
-### ARR and data quality model
+The following diagrams show the individual subject areas of the same semantic model. Shared dimensions appear in multiple diagrams.
 
-![ARR semantic model](docs/models/02-arr-model.png)
+### Bookings
 
-The ARR model includes shared account and month dimensions, ARR issue classification, and disconnected reporting helpers for the ARR scenario selector, rolling-month calculations, and waterfall categories.
+![Bookings model](docs/models/01-booking-model.png)
 
-### Bookings model
+### Recurring revenue and ARR audit
 
-![Bookings semantic model](docs/models/01-booking-model.png)
+![ARR model](docs/models/02-arr-model.png)
 
-Bookings use the shared account and fiscal calendar context, with one-to-many dimension-to-fact relationships. Monthly bookings and cumulative fiscal-year bookings are interpreted separately.
+### Product usage
 
-### Product usage model
+![Usage model](docs/models/03-usage-model.png)
 
-![Product usage semantic model](docs/models/03-usage-model.png)
+### Licensing
 
-The usage model contains pre-calculated aggregates for company, country, state, district, and school. Two relationships to the account dimension support different organizational keys; the diagram distinguishes active and inactive relationships. Disconnected reporting tables support metric selection and adoption-capacity visualization.
+![Licensing model](docs/models/04-licensing-model.png)
 
-### Licensing model
+## Revenue and retention
 
-![Licensing semantic model](docs/models/04-licensing-model.png)
+### Bookings: monthly activity and fiscal year-to-date performance
 
-Licensed student capacity is modeled separately at district/month scope and analyzed alongside student usage using the shared dimensions.
+Bookings describe the commercial activity of the business. The data distinguishes new business, upsells, and renewals, as well as recurring and non-recurring sales.
 
-## Business metrics and aggregation rules
+The model contains both incremental monthly booking records and cumulative fiscal-year booking records. Monthly bookings can be summed across periods, while cumulative bookings must be evaluated at the closing month of the period being reported. Summing a series of fiscal YTD balances would count the same sales repeatedly.
 
-### 1. Three perspectives on Annual Recurring Revenue (ARR)
+The DAX measures distinguish the underlying record types, so the same fact table can support monthly activity, cumulative performance, and comparisons with previous fiscal years.
 
-ARR is a month-end snapshot of annualized recurring subscription value, not a sum of invoices or bookings. A single definition is insufficient when school district renewal decisions, invoices, and contract effective dates do not align.
+![Booking Trends](docs/images/08-booking-trends.png)
 
-The model therefore supports three alternative perspectives on the **same recurring revenue base**:
+### Why three versions of ARR?
 
-| ARR type | Definition and purpose |
+Annual Recurring Revenue (ARR) represents the annualized value of recurring subscriptions at a particular point in time. In education, a contract can reach its expiration date before the customer has completed its purchasing process. The delay does not necessarily indicate that the customer has stopped using the product or intends to leave.
+
+A single ARR definition cannot adequately describe both the confirmed financial position and the expected continuity of the recurring revenue base. The model therefore supports three complementary views:
+
+| ARR perspective | Business interpretation |
 | --- | --- |
-| **True ARR** | Confirmed recurring revenue without a renewal grace period. Closed-won opportunities are recognized according to invoice timing, and closed-lost opportunities according to closure timing. Useful for a strict view of confirmed recurring revenue. |
-| **Preliminary ARR** | An operational view that temporarily retains eligible open renewals during a business-defined grace period, rather than immediately treating all delayed renewals as lost revenue. The grace period is up to six months for state/business development initiatives, 90 days for Texas, and 60 days for other districts, ending earlier when the renewal is invoiced or closed. |
-| **Backdated ARR** | A historically restated view that attributes confirmed recurring revenue to the appropriate original contract period. Late renewals and other corrections can revise historical ARR within a rolling 12-month window. It does not use the preliminary renewal grace-period assumption. |
+| **True ARR** | The confirmed recurring revenue position, based on invoice and closure timing, without assumptions about pending renewals. |
+| **Preliminary ARR** | An operational view that retains eligible pending renewals for a limited period. Grace periods depend on the type of customer and purchasing process, with longer windows for state initiatives and certain markets. |
+| **Backdated ARR** | A retrospectively adjusted view that assigns confirmed renewals and late-arriving changes to the appropriate contract period. Historical balances can be revised within a rolling 12-month window. |
 
-For example, a district contract may reach its renewal date in July, but the renewal may not be invoiced until September. True ARR can reflect the gap in confirmed revenue, Preliminary ARR can retain the eligible renewal during its grace period, and Backdated ARR can attribute the confirmed renewal to the appropriate contract period once it is known.
+Consider a contract that expires in July but is renewed and invoiced in September. True ARR can reflect the gap, Preliminary ARR can retain the contract during its eligible grace period, and Backdated ARR can subsequently reflect the confirmed continuity of the subscription in the appropriate historical period.
 
-These are **scenario definitions, not three independent revenue streams**. They must never be summed. Eligibility, effective-date logic, and historical adjustments are prepared upstream; DAX selects the appropriate scenario, record type, and reporting month rather than reconstructing the complete subscription lifecycle.
+These are alternative interpretations of the same recurring revenue base, not separate revenue streams. The detailed contract lifecycle and timing rules are applied upstream; Power BI exposes the resulting perspectives consistently across ARR, customer counts, historical trends, and applicable retention metrics.
 
 ![ARR Types](docs/images/11-arr-types.png)
 
-### 2. Semi-additive ARR and fiscal-year snapshots
+### Semi-additive financial metrics
 
-ARR is additive across compatible, non-overlapping accounts at a single reporting date, but **not across time**. Summing July, August, and September ARR would count the same recurring revenue multiple times.
+ARR is a **semi-additive measure**. Opportunity-line amounts belonging to the same ARR perspective and reporting month can be aggregated, but monthly balances cannot be added across time. A fiscal-year ARR figure represents the closing balance, not the sum of twelve month-end balances.
 
-The ARR measures return the snapshot for the last month in the applicable reporting context. At an individual month on a trend chart, this is that month's ARR; for a period-level result, it is the closing snapshot rather than the sum of monthly balances. Customer counts similarly represent distinct customers in the relevant ARR scenario and reporting period, not a sum of monthly customer counts.
+The distinction between balances and movements is also reflected in the fact tables:
 
-Bookings have a different aggregation behavior. Incremental monthly bookings can be summed across compatible months; cumulative fiscal YTD booking records must be evaluated at the selected reporting month rather than added to one another. Separate record types distinguish monthly transactions or movements from accumulated/snapshot values.
-
-| Metric | Time aggregation |
+| Metric | Aggregation over time |
 | --- | --- |
-| Monthly bookings | Additive across months, using incremental booking records. |
-| YTD bookings | Closing cumulative fiscal-year value. |
-| ARR | Closing month-end snapshot for one ARR type. |
-| ARR movement | Sum qualifying incremental movements over a period, not cumulative snapshot records. |
-| Customer count | Distinct customers for the selected scenario and period. |
-| Monthly active students | Distinct students for the month; not additive across months. |
-| SYTD active students | Distinct students since the academic year began; not a sum of monthly counts. |
-| Licensed capacity | Month-specific capacity, not a sum of successive monthly capacities. |
-| Retention / utilization / launches per student | Ratios calculated from the appropriate component metrics, not summed or averaged indiscriminately. |
+| Monthly bookings | Sum incremental booking activity. |
+| Fiscal YTD bookings | Use the cumulative value at the selected closing month. |
+| ARR | Use the closing month-end balance for one ARR perspective. |
+| ARR movements | Sum the relevant incremental changes over the observation period. |
+| Customers | Count distinct purchasing customers in the applicable ARR snapshot. |
 
-### 3. ARR movement analysis
+Record-type filters prevent balance records, accumulated values, and incremental movements from being mixed in the same measure.
 
-ARR is also explained through business events rather than only through the closing balance: new business, upsell, price increase, downsell, cancellation, expiration, and renewal-related classifications.
+### Understanding changes in ARR
 
-The conceptual reconciliation is:
+The closing ARR balance alone does not explain how the business is performing. Growth from new customers, expansion of existing subscriptions, reductions, and lost customers need to be distinguished.
 
 ```text
 Closing ARR = Opening ARR
@@ -120,106 +118,108 @@ Closing ARR = Opening ARR
             - Downsell - Cancellation - Expiration
 ```
 
-Ordinary renewals maintain the recurring revenue base; only relevant changes contribute to net movement. Signed adjustment records must be interpreted consistently so a negative movement is not subtracted twice.
+Ordinary renewals maintain the recurring revenue base. The waterfall on the Executive Overview page shows the incremental contributions to ARR, while the ARR Monthly Explorer provides a more detailed view of the business classifications behind the balance.
 
-The report uses an ordered, disconnected waterfall category table to display positive and negative monthly contributions, and a separate ARR Monthly Explorer to investigate the underlying business classifications. Snapshot records and movement records are not interchangeable.
+### Rolling 12-month retention
 
-### 4. Rolling 12-month retention: NDR and GDR
+Net Dollar Retention (NDR) and Gross Dollar Retention (GDR) evaluate changes in the recurring revenue base independently of revenue generated by new customers. NDR includes expansion as well as losses; GDR excludes expansion and concentrates on the revenue that has been retained.
 
-Retention measures answer how the recurring revenue base changes over a 12-month observation period. For any reporting month `t`, the opening balance is retrieved from the month-end **12 months earlier**, and qualifying movements are evaluated across the following 12 months, through `t`.
-
-Let `A` be ARR at `t - 12 months`, `E` qualifying positive expansion (upsell and price increases), and `L` qualifying signed revenue reductions (negative values):
+In this model, retention is calculated from the opening ARR balance and the applicable movements over the subsequent twelve months. For a selected month `t`, the opening balance is looked up at the end of month `t - 12`, rather than taken from the first visible month in a report.
 
 ```text
-Net Dollar Retention (NDR)   = (A + E + L) / A
-Gross Dollar Retention (GDR) = (A + L) / A
+NDR = (Opening ARR + Expansion - Revenue Losses) / Opening ARR
+GDR = (Opening ARR - Revenue Losses) / Opening ARR
 ```
 
-New business is excluded from retention; GDR also excludes expansion. Ordinary renewals do not count as expansion. A zero or missing opening balance should not produce a misleading percentage. These are the project's movement-based business definitions, rather than a claim that a separate customer-cohort retention calculation is implemented.
+The movement-based definitions exclude new business; the reduction amounts in these formulas are expressed as positive losses. Preliminary and Backdated ARR are used for retention analysis, providing operational and retrospectively adjusted views of the existing revenue base.
 
-The model supports these retention calculations for **Preliminary and Backdated ARR**. True ARR is not used for this retention calculation because its invoice/closure timing can introduce temporary gaps unrelated to the economic retention behavior being measured.
-
-The trailing-twelve-month report adds a second time-context challenge: a user selects one ending month, but the visual needs twelve independently evaluated historical months. A disconnected rolling-month axis (`RPT_ROLLING_MONTH_*`) allows the measures to establish the appropriate month context without the single-month slicer removing the historical points. Each point has its own opening-balance lookup and movement window. The earliest retention point consequently requires history from before the start of the visible chart.
+An additional challenge is presenting a rolling retention trend while the report has a single-select end-month slicer. A disconnected month axis allows the chart to display twelve historical points, each with its own twelve-month opening-balance lookup and movement window. Consequently, a twelve-point retention chart requires almost two years of underlying ARR history.
 
 ![TTM ARR and Retention](docs/images/03-ttm-arr-and-retention.png)
 
-### 5. ARR audit issues and many-to-many relationships
+### ARR audit issues and many-to-many relationships
 
-A recurring-revenue record can be associated with several audit issues, and the same opportunity/month may occur in multiple ARR fact records (for example, across scenarios and record types). The model therefore includes a deliberate **many-to-many relationship between `FACT_ARR` and `DIM_ARR_AUDIT`**, with `DIM_ARR_ISSUE` supplying the issue vocabulary.
+Financial records are not always equally reliable. An opportunity may contain inconsistencies or have several unresolved data quality issues. Automatically discarding every flagged opportunity could materially distort ARR, while including severely compromised records could be equally misleading.
 
-The relationship allows users to filter ARR analyses by issue category or issue selection without turning issues into separate revenue streams. This is an analytical audit relationship, not a conventional one-to-many lookup on a unique account key.
+The report therefore gives the analyst control over which opportunities participate in the calculation. All opportunities can be included, or selected issue categories can be excluded to assess the effect of questionable records on ARR, customer counts, and retention. This makes data quality part of the financial analysis instead of concealing it behind a fixed filter.
 
-Overlapping issues require special care: the same financial record may qualify for multiple issue categories, so issue-level amounts are not necessarily mutually exclusive. Totals must be evaluated in their own filter context, not reconstructed by summing each issue's amount. A physical join of the fact and audit records without controlling grain could introduce fan-out and duplicate financial amounts.
+An opportunity/month can have several audit issue assignments and multiple corresponding ARR fact records. This is why `FACT_ARR` and `DIM_ARR_AUDIT` have a many-to-many relationship, with `DIM_ARR_ISSUE` providing the issue descriptions used in the report.
 
-### 6. Pre-calculated, non-additive product usage
+A physical join at this grain could multiply financial amounts. The relationship is used to filter the relevant ARR records rather than to treat each issue assignment as a separate financial transaction. Issue categories can overlap, so amounts associated with individual issues should not be added together to obtain a total.
 
-Raw usage events represent lesson activity. One student can launch many lessons, be active in several months, and use multiple products. A lesson may also belong to more than one product category. Simply counting rows or summing pre-calculated distinct counts would overstate actual adoption.
+## Product usage and licensing
 
-Instead of bringing the complete event-level history into Power BI, the source data pre-calculates monthly and school-year-to-date (SYTD) usage metrics for several levels:
+### Non-additive usage across organizational levels and products
+
+A student can launch multiple lessons, be active in multiple months, and appear in more than one organizational grouping over time. The distinct number of students in a district is therefore not generally obtainable by summing school-level distinct counts. Similarly, the number of students active since the beginning of the school year cannot be calculated by adding monthly active student counts.
+
+Product usage introduces another complication: a lesson may belong to several products or learning paths. A single launch can therefore contribute to multiple product categories. Neither student counts nor lesson launches can be summed across overlapping products to calculate overall usage.
+
+The upstream snapshots contain independently calculated student and launch metrics at the following levels:
 
 ```text
 Company
-  Country
-    State / Province
-      District
-        School
+└── Country
+    └── State / Province
+        └── District
+            └── School
 ```
 
-The snapshot contains level-specific student and launch measures, with separate product and grade-level reporting slices. Examples include `COMPANY_CNT_STUDENTS`, `STATE_CNT_STUDENTS_MONTH`, `DISTRICT_CNT_STUDENTS`, and `SCHOOL_STUDENTS_LAUNCHES_MONTH`.
+Monthly and school-year-to-date (SYTD) measures are available at each supported level, with product and grade-level breakdowns. Dedicated `(All)` values contain independently calculated totals across products or grades, not sums of their individual categories.
 
-DAX measures resolve the appropriate organizational level and retrieve the corresponding pre-calculated metric in the current filter context. The hierarchy-aware measures use scope detection and single-value retrieval rather than blindly summing higher-level totals repeated on lower-grain rows. Separate measures expose monthly and cumulative school-year usage. The result can be drilled down from country to school without assuming that distinct counts are additive.
+The DAX measures determine the organizational level in the current report context and retrieve the corresponding pre-calculated metric. Scope detection (`ISINSCOPE`) and single-value retrieval (`SELECTEDVALUE`) help avoid summing higher-level totals repeated on lower-grain rows. The model can thus support geographic drill-down and product comparisons without assuming that the underlying populations are mutually exclusive.
 
-The explicit source category **`(All)`** represents the independently calculated overall usage across products or grades. It is not equivalent to summing the individual categories and should not be confused with the slicer's generic “all selected” state.
-
-For example, if Product A has 100 distinct students, Product B has 80, and 30 students use both, their combined reach is 150, not 180. Product comparisons are meaningful, but a stacked total or percentage-of-total chart would imply a mutually exclusive product partition that does not exist. The Product Adoption & Engagement page therefore compares products using individual bars and scatter points instead of treating product usage as additive market shares.
-
-Pre-aggregation reduces data volume and avoids repeated expensive distinct-count calculations at report time. Its trade-off is that exact distinct counts are available only for the combinations and levels materialized upstream; arbitrary subsets or overlapping groups cannot necessarily be recombined into an exact distinct total.
+The Product Adoption & Engagement page uses individual product bars and a scatter chart rather than presenting overlapping product categories as parts of a single whole.
 
 ![Product Adoption & Engagement](docs/images/07-product-adoption-and-engagement.png)
 
-### 7. Adoption, engagement, and license utilization
+### Adoption, engagement, and estimated license utilization
 
-The model distinguishes **adoption** (students reached) from **engagement** (lesson launches and launches per active student). Monthly and SYTD measures use matching numerator/denominator scopes. Newly active district analysis compares district activity in the current month with the preceding month; it is not necessarily a count of first-ever customers.
+Adoption describes how many students the product reaches; engagement describes how actively those students use it. The model exposes distinct active students, lesson launches, and launches per student at monthly and SYTD scope. Newly active districts are identified by comparing district activity in the current and preceding months. This measures a change in usage status, not necessarily a new customer acquisition.
 
-Estimated license utilization is calculated by comparing distinct SYTD active students with the selected month's licensed student capacity. The numerator is a cumulative distinct population, while capacity is a monthly snapshot; both must refer to a compatible district scope.
+Because the purchasing customer may be a state-level organization rather than an individual district, financial customer counts are not a substitute for adoption metrics. Licensing and usage are compared at a compatible organizational level, independently of who purchased the subscription.
 
 ```text
 Launches per Student = Lesson Launches / Active Students
 Estimated Utilization = SYTD Active Students / Licensed Student Capacity
 ```
 
-Licenses are not enforced as a hard usage cap in this demonstration. The utilization measure is an adoption proxy, not a count of occupied seats or proof of contractual compliance. Cross-product or school-level license attribution should not be inferred from district-level capacity.
+The license count represents an estimate of the student population expected to have access to the product. Comparing it with the distinct population reached since the beginning of the school year indicates how widely the product has been adopted. It does not measure occupied seats, concurrent usage, or compliance with a hard licensing limit.
 
-## Reusable time intelligence and presentation logic
+The license denominator is a monthly district-level capacity snapshot, not a value to sum across months or automatically allocate to individual schools and products.
 
-- **Fiscal and calendar context:** a shared month dimension supports July–June reporting, chronological month sorting, comparisons across fiscal years, and calendar-based rolling windows.
-- **Prior-year comparisons:** reusable time comparison logic evaluates measures at the corresponding month 12 months earlier; snapshot and cumulative measures preserve their own aggregation semantics.
-- **Dynamic ARR scenario selection:** a disconnected selector controls recurring revenue, customer counts, prior-year measures, and related visual labels without duplicating report pages for all three scenarios.
-- **Dynamic usage and financial metric selection:** reusable DAX measures respond to slicers; a single visual can show students or launches, or a selected business-performance metric.
-- **Parameter-driven Top N:** users can change the number of displayed customers or districts and switch metric context; titles reflect the selected view.
-- **Business versus presentation semantics:** `RPT_*` tables distinguish disconnected selectors, chart categories, and visual-specific calculations from the underlying business facts and dimensions. Technical source columns can remain hidden while business-facing measures are organized and documented.
-- **Data freshness:** the executive overview exposes separate latest-load indicators for bookings, ARR, and usage, making different refresh dates visible rather than implying every subject area was updated simultaneously.
+![Districts Engagement & Utilization](docs/images/06-districts-engagement-and-utilization.png)
+
+## Semantic model design and report interactions
+
+The model keeps reusable business measures separate from calculations created solely to support a particular visualization. For example, Preliminary ARR is a business measure; the measure that chooses an ARR perspective based on a report slicer is presentation logic. The distinction makes the semantic model easier to maintain and leaves its business vocabulary independent of individual report pages.
+
+Presentation-specific `RPT_*` tables support ARR and usage selectors, custom waterfall categories, rolling-month axes, and parameter-driven rankings. Dynamic DAX measures and titles allow the same visuals to present different business perspectives without creating separate pages for every combination.
+
+A shared monthly calendar and a time-comparison calculation group support prior-year evaluations across business domains. The calculation logic preserves the meaning of the selected measure, whether it is a point-in-time balance, an incremental flow, or a cumulative school-year snapshot. Fiscal month ordering allows several years to be compared along the same July–June axis.
+
+The report also exposes separate data freshness indicators for bookings, ARR, and usage, since these subject areas do not necessarily become available at the same time.
 
 ## Report gallery
 
-The following links open individual high-resolution PNG exports from the same Power BI report. The [complete PDF](docs/SaaS%20Analytics%20Report.pdf) includes all 14 pages. These are static previews of the interactive report.
+The report consists of fourteen pages. The PNG previews and the [complete PDF](docs/SaaS%20Analytics%20Report.pdf) provide a static view of the interactive Power BI report without requiring Power BI Desktop or access to the original datasets.
 
-| Page | Analytical purpose |
+| Report page | Focus |
 | --- | --- |
-| [01 — Info](docs/images/01-info.png) | Data disclaimer, business context, and metric interpretation. |
-| [02 — Executive Overview](docs/images/02-executive-overview.png) | Financial and operational KPIs, prior-year comparisons, ARR movement, estimated utilization, and freshness. |
-| [03 — TTM ARR and Retention](docs/images/03-ttm-arr-and-retention.png) | Rolling ARR, NDR, and GDR trends from a selected end month. |
-| [04 — Top Customers and Districts](docs/images/04-top-customers-and-districts.png) | Parameter-driven customer revenue and district usage rankings. |
-| [05 — GEO Business Performance](docs/images/05-geo-business-performance.png) | Geographic distribution of selected financial metrics. |
-| [06 — Districts Engagement & Utilization](docs/images/06-districts-engagement-and-utilization.png) | District adoption and engagement comparisons. |
-| [07 — Product Adoption & Engagement](docs/images/07-product-adoption-and-engagement.png) | Product-level usage and engagement comparisons across overlapping categories. |
-| [08 — Booking Trends](docs/images/08-booking-trends.png) | Monthly and fiscal YTD booking comparisons across years. |
-| [09 — Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png) | Booking composition by business class and fiscal month. |
-| [10 — ARR Trends](docs/images/10-arr-trends.png) | ARR and customer counts by fiscal year and selected scenario. |
-| [11 — ARR Types](docs/images/11-arr-types.png) | Side-by-side comparisons of the three alternative ARR definitions. |
-| [12 — ARR Monthly Explorer](docs/images/12-arr-monthly-explorer.png) | ARR business-class analysis and movement interpretation. |
-| [13 — Usage Trends](docs/images/13-usage-trends.png) | Monthly and SYTD usage trends across academic years. |
-| [14 — Usage Explorer](docs/images/14-usage-explorer.png) | Organizational/geographic drill-down of usage metrics. |
+| [Executive Overview](docs/images/02-executive-overview.png) | Financial and operational KPIs, prior-year comparisons, ARR movement, and adoption. |
+| [TTM ARR and Retention](docs/images/03-ttm-arr-and-retention.png) | Rolling twelve-month ARR, NDR, and GDR trends. |
+| [Top Customers and Districts](docs/images/04-top-customers-and-districts.png) | Dynamic rankings of purchasing customers and product-using districts. |
+| [GEO Business Performance](docs/images/05-geo-business-performance.png) | Geographic distribution of financial metrics. |
+| [Districts Engagement & Utilization](docs/images/06-districts-engagement-and-utilization.png) | District adoption and engagement comparisons. |
+| [Product Adoption & Engagement](docs/images/07-product-adoption-and-engagement.png) | Comparisons of usage across overlapping product categories. |
+| [Booking Trends](docs/images/08-booking-trends.png) | Monthly and fiscal YTD bookings across years. |
+| [Booking Monthly Explorer](docs/images/09-booking-monthly-explorer.png) | Booking composition by business class. |
+| [ARR Trends](docs/images/10-arr-trends.png) | Recurring revenue and customer trends across fiscal years. |
+| [ARR Types](docs/images/11-arr-types.png) | Comparison of True, Preliminary, and Backdated ARR. |
+| [ARR Monthly Explorer](docs/images/12-arr-monthly-explorer.png) | ARR business classifications and movement analysis. |
+| [Usage Trends](docs/images/13-usage-trends.png) | Monthly and school-year-to-date usage across academic years. |
+| [Usage Explorer](docs/images/14-usage-explorer.png) | Usage drill-down from country to school. |
+| [Info](docs/images/01-info.png) | Business context and metric interpretation. |
 
 ## Repository structure
 
@@ -229,24 +229,14 @@ powerbi-saas-analytics/
 ├── .gitignore
 ├── powerbi/
 │   ├── SaaS Analytics.pbip
-│   ├── SaaS Analytics.Report/        # PBIR report definition and resources
-│   └── SaaS Analytics.SemanticModel/ # TMDL semantic model and Power Query
+│   ├── SaaS Analytics.Report/        # PBIR report definitions
+│   └── SaaS Analytics.SemanticModel/ # TMDL and Power Query definitions
 └── docs/
     ├── SaaS Analytics Report.pdf
-    ├── images/                     # Individual report pages
-    └── models/                     # Domain-specific semantic model diagrams
+    ├── images/                     # Report page previews
+    └── models/                     # Subject-area model diagrams
 ```
 
-The PBIP project retains its original relative report/model references and generated definition files. TMDL provides a text-based representation of semantic model objects, measures, relationships, and metadata; PBIR provides the report definition. Keeping these definitions in source control makes business logic and report changes inspectable and versionable separately from the imported data.
+The Power BI Project (PBIP) format keeps the report and semantic model definitions in source control. The TMDL files expose DAX measures, relationships, model metadata, and Power Query expressions for review, while PBIR describes the report pages and visuals.
 
-### Inspecting the project
-
-1. Clone or download this repository and review the PDF or report images.
-2. Inspect the semantic model TMDL files and report PBIR files directly in the repository.
-3. To execute the report locally, open the PBIP project in a compatible version of Power BI Desktop after supplying schema-compatible source extracts and updating the local Power Query source paths. Refresh the model to rebuild the imported data.
-
-No working source dataset, credentials, live Power BI Service report, or deployment environment is provided. The project demonstrates Power BI development and semantic modeling; it does not claim a deployed Microsoft Fabric workload.
-
----
-
-**Author:** Kateryna (Kate) Drogaieva · [GitHub profile](https://github.com/KaterynaD)
+This repository contains project definitions and documentation, not a distributable dataset. Source extracts, imported data caches, and data-bearing PBIX files are intentionally excluded. The source can be inspected directly on GitHub; refreshing the project in Power BI Desktop requires compatible source data and updated Power Query source paths.
