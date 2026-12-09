@@ -1,0 +1,118 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3bc941cb230c2db0ac84",
+  "position": {
+    "x": 340,
+    "y": 605,
+    "z": 3000,
+    "height": 463,
+    "width": 1568,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_MONTH"
+                        }
+                      },
+                      "Hierarchy": "FISCALYEAR Hierarchy"
+                    }
+                  },
+                  "Level": "FISCALYEAR_MONTH"
+                }
+              },
+              "queryRef": "DIM_MONTH.FISCALYEAR Hierarchy.FISCALYEAR_MONTH",
+              "nativeQueryRef": "FISCALYEAR Hierarchy FISCALYEAR_MONTH",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_MONTH"
+                        }
+                      },
+                      "Hierarchy": "FISCALYEAR Hierarchy"
+                    }
+                  },
+                  "Level": "FISCALYEAR"
+                }
+              },
+              "queryRef": "DIM_MONTH.FISCALYEAR Hierarchy.FISCALYEAR",
+              "nativeQueryRef": "FISCALYEAR Hierarchy FISCALYEAR"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_BOOKING"
+                    }
+                  },
+                  "Property": "Monthly Bookings"
+                }
+              },
+              "queryRef": "FACT_BOOKING.Monthly Bookings",
+              "nativeQueryRef": "Monthly Bookings"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {}
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly Booking'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stylePreset": [
+        {
+          "properties": {
+            "name": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Data labels'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

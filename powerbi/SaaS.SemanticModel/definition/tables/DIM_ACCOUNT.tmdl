@@ -1,0 +1,150 @@
+/// Conformed Salesforce account dimension for revenue and booking facts and district-level usage and
+/// license filtering. Account ID is the relationship key; conformed customer and district identifiers
+/// represent business groupings, not necessarily individual account records.
+table DIM_ACCOUNT
+	lineageTag: d51408f9-d63e-40e5-a489-3c47539870eb
+
+	/// Unique account relationship key used by financial facts and district-level usage/licensing. Not the
+	/// same as conformed customer ID.
+	column ACCOUNT_ID
+		dataType: string
+		lineageTag: c2b712ca-344b-4f45-9528-97d57a0f8bc4
+		summarizeBy: none
+		sourceColumn: ACCOUNT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Account-level display name (can represent district, school or another account). Do not use as the
+	/// conformed customer grouping.
+	column NAME
+		dataType: string
+		lineageTag: a25c9e2b-d025-41f5-9496-b4dd939c3368
+		summarizeBy: none
+		sourceColumn: NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Conformed district identifier grouping related accounts.
+	column CONFORMED_DISTRICT_ID
+		dataType: string
+		lineageTag: ec1795aa-25f0-470e-9809-8629dedf6b2e
+		summarizeBy: none
+		sourceColumn: CONFORMED_DISTRICT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesforce account identifier of the conformed district.
+	column CONFORMED_DISTRICT_SFDC_ACCOUNT_ID
+		dataType: string
+		lineageTag: f004b74e-bb44-4333-a29f-e16ca4d2cd5d
+		summarizeBy: none
+		sourceColumn: CONFORMED_DISTRICT_SFDC_ACCOUNT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display name of the conformed school district for account-based financial analysis.
+	column DISTRICT_NAME
+		dataType: string
+		lineageTag: 67f1b498-328f-48f3-a00e-378a84862830
+		summarizeBy: none
+		sourceColumn: DISTRICT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Conformed customer identifier grouping related accounts.
+	column CONFORMED_CUSTOMER_ID
+		dataType: string
+		lineageTag: bdddfce7-b1ca-4e41-8e25-ad6e38d99494
+		summarizeBy: none
+		sourceColumn: CONFORMED_CUSTOMER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesforce account identifier of the conformed customer.
+	column CONFORMED_CUSTOMER_SFDC_ACCOUNT_ID
+		dataType: string
+		lineageTag: 818d22cb-5531-467f-8ded-35ac3f8b3f16
+		summarizeBy: none
+		sourceColumn: CONFORMED_CUSTOMER_SFDC_ACCOUNT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Conformed customer display name. Scenario-specific customer measures distinct-count this nonblank
+	/// field.
+	column CUSTOMER_NAME
+		dataType: string
+		lineageTag: adee39b5-38db-4432-a78c-19cad07aeb31
+		summarizeBy: none
+		sourceColumn: CUSTOMER_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source identifier of the Salesforce account owner.
+	column OWNER_ID
+		dataType: string
+		lineageTag: 05536997-5b12-432b-81b3-1b1500e9773a
+		summarizeBy: none
+		sourceColumn: OWNER_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Salesforce account owner name.
+	column OWNER
+		dataType: string
+		lineageTag: 41c96505-35c6-4020-9c10-5da88664a653
+		summarizeBy: none
+		sourceColumn: OWNER
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Account country used in account-based financial geography.
+	column COUNTRY
+		dataType: string
+		lineageTag: 63c7cb7c-5f15-4663-adeb-1c44229636f9
+		summarizeBy: none
+		sourceColumn: COUNTRY
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Account state or province code.
+	column STATE_CODE
+		dataType: string
+		lineageTag: e35c0c2c-fb60-4754-9267-04848639215a
+		summarizeBy: none
+		sourceColumn: STATE_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Account state or province name used in financial geography.
+	column STATE_NAME
+		dataType: string
+		lineageTag: a71d8a84-9322-494f-b15c-00800cf8cd99
+		summarizeBy: none
+		sourceColumn: STATE_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source-defined flag identifying accounts associated with state initiatives; upstream classification
+	/// rules are not present in this model.
+	column STATE_INITIATIVE
+		dataType: string
+		lineageTag: c295ac4f-b827-4fbf-8d15-9b4dfeb442e2
+		summarizeBy: none
+		sourceColumn: STATE_INITIATIVE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ACCOUNT = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(
+				        File.Contents(
+				            "C:\Kate\Projects\PowerBI\Data\dim_account\_data\data_01c8c9a8-030a-24ff-0012-e4b20019436a_0_0_0.snappy.parquet"
+				        )
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

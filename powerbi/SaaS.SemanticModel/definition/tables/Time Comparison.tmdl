@@ -1,0 +1,53 @@
+/// Reusable calculation group for current-period and prior-year comparisons. PY shifts each selected
+/// month end back 12 months and reapplies those dates after clearing DIM_MONTH filters. It is a
+/// calculation mechanism, not a business entity.
+table 'Time Comparison'
+	lineageTag: ae6830c2-e170-4d44-801c-4fb1e05056f9
+
+	calculationGroup
+
+		calculationItem Current = SELECTEDMEASURE()
+
+		calculationItem PY =
+				
+				VAR PreviousMonths =
+				    SELECTCOLUMNS(
+				        VALUES(DIM_MONTH[MON_LASTDAY]),
+				        "MonthEnd", EOMONTH(DIM_MONTH[MON_LASTDAY], -12)
+				    )
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        REMOVEFILTERS(DIM_MONTH),
+				        TREATAS(
+				            PreviousMonths,
+				            DIM_MONTH[MON_LASTDAY]
+				        )
+				    )
+
+	/// Calculation-group choice: Current leaves the measure unchanged; PY shifts the selected month ends by
+	/// 12 months.
+	column Period
+		dataType: string
+		displayFolder: Calculation Helpers\Time Intelligence
+		lineageTag: f9c89945-0d08-41fa-a0bc-5d66992a1b6b
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculation item display sort ordinal, not a business metric.
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		displayFolder: Calculation Helpers\Sort Columns
+		lineageTag: e661702f-1977-4a0b-94b2-08b626c28a2c
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Time Comparison' = calculationGroup
+		mode: import
+

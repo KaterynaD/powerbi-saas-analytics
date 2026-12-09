@@ -1,0 +1,128 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "95d202f5d6edba840c49",
+  "position": {
+    "x": 12,
+    "y": 526,
+    "z": 5000,
+    "height": 72,
+    "width": 312,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FACT_USAGE_SNAPSHOTS"
+                        }
+                      },
+                      "Hierarchy": "Usage Geography"
+                    }
+                  },
+                  "Level": "Country"
+                }
+              },
+              "queryRef": "FACT_USAGE_SNAPSHOTS.Usage Geography.Country",
+              "nativeQueryRef": "Usage Geography Country",
+              "active": true
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FACT_USAGE_SNAPSHOTS"
+                        }
+                      },
+                      "Hierarchy": "Usage Geography"
+                    }
+                  },
+                  "Level": "State"
+                }
+              },
+              "queryRef": "FACT_USAGE_SNAPSHOTS.Usage Geography.State",
+              "nativeQueryRef": "Usage Geography State",
+              "active": false
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Values"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "FACT_USAGE_SNAPSHOTS.Usage Geography.Country"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_USAGE_SNAPSHOTS"
+                    }
+                  },
+                  "Property": "COUNTRY"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "FACT_USAGE_SNAPSHOTS.Usage Geography.State"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "selection": [
+        {
+          "properties": {
+            "selectAllCheckboxEnabled": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

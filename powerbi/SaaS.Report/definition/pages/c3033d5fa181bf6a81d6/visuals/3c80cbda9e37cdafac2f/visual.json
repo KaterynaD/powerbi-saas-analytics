@@ -1,0 +1,64 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3c80cbda9e37cdafac2f",
+  "position": {
+    "x": 12,
+    "y": 642,
+    "z": 6000,
+    "height": 72,
+    "width": 312,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FACT_USAGE_SNAPSHOTS"
+                        }
+                      },
+                      "Hierarchy": "Usage Geography"
+                    }
+                  },
+                  "Level": "School"
+                }
+              },
+              "queryRef": "FACT_USAGE_SNAPSHOTS.Usage Geography.School",
+              "nativeQueryRef": "Usage Geography School",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

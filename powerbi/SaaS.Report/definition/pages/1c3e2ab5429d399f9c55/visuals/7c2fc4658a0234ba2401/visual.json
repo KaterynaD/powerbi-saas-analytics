@@ -1,0 +1,117 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7c2fc4658a0234ba2401",
+  "position": {
+    "x": 1393,
+    "y": 130,
+    "z": 8000,
+    "height": 134,
+    "width": 252,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "kpi",
+    "query": {
+      "queryState": {
+        "Goal": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_USAGE_SNAPSHOTS"
+                    }
+                  },
+                  "Property": "Students SYTD PY"
+                }
+              },
+              "queryRef": "FACT_STUDENTS_USAGE_MONTHLY_SNAPSHOTS.Students SYTD PY",
+              "nativeQueryRef": "Students SYTD PY"
+            }
+          ]
+        },
+        "Indicator": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_USAGE_SNAPSHOTS"
+                    }
+                  },
+                  "Property": "Students SYTD"
+                }
+              },
+              "queryRef": "FACT_STUDENTS_USAGE_MONTHLY_SNAPSHOTS.Students SYTD",
+              "nativeQueryRef": "Students SYTD"
+            }
+          ]
+        },
+        "TrendLine": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_MONTH"
+                    }
+                  },
+                  "Property": "MON_LASTDAY"
+                }
+              },
+              "queryRef": "DIM_MONTH.MON_LASTDAY",
+              "nativeQueryRef": "MON_LASTDAY"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "goals": [
+        {
+          "properties": {
+            "goalText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Previous Year:'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Students YTD'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

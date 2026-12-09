@@ -1,0 +1,118 @@
+/// Disconnected month-end axis for displaying twelve monthly observations ending at the selected reporting month. Presentation infrastructure, not a second reporting calendar.
+table RPT_ROLLING_MONTH_AXIS
+	lineageTag: 541dfaac-4b17-45c1-a561-5549cbc73b0a
+
+	/// Presentation measure displaying 12 consecutive monthly Net Dollar Retention values ending at the selected reporting month. Inherits all business rules and ARR type restrictions from the underlying Net Dollar Retention measure.
+	measure 'Net Dollar Retention Rolling 12M' =
+			
+			VAR SelectedMonth =
+			    SELECTEDVALUE(DIM_MONTH[MON_LASTDAY])
+			
+			VAR AxisMonth =
+			    SELECTEDVALUE(RPT_ROLLING_MONTH_AXIS[MON_LASTDAY])
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(SelectedMonth)
+			            && NOT ISBLANK(AxisMonth)
+			            && AxisMonth > EOMONTH(SelectedMonth, -12)
+			            && AxisMonth <= SelectedMonth,
+			        CALCULATE(
+			            [Net Dollar Retention],
+			            REMOVEFILTERS(DIM_MONTH),
+			            TREATAS(
+			                { AxisMonth },
+			                DIM_MONTH[MON_LASTDAY]
+			            )
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Presentation\Rolling Trends
+		lineageTag: 627042f0-37d6-4384-8c09-262389a06b33
+
+	/// Presentation measure displaying twelve monthly Gross Dollar Retention observations ending at the selected reporting month. Inherits the business measure’s scenario and history requirements.
+	measure 'Gross Dollar Retention Rolling 12M' =
+			
+			VAR SelectedMonth =
+			    SELECTEDVALUE(DIM_MONTH[MON_LASTDAY])
+			
+			VAR AxisMonth =
+			    SELECTEDVALUE(RPT_ROLLING_MONTH_AXIS[MON_LASTDAY])
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(SelectedMonth)
+			            && NOT ISBLANK(AxisMonth)
+			            && AxisMonth > EOMONTH(SelectedMonth, -12)
+			            && AxisMonth <= SelectedMonth,
+			        CALCULATE(
+			            [Gross Dollar Retention],
+			            REMOVEFILTERS(DIM_MONTH),
+			            TREATAS(
+			                { AxisMonth },
+			                DIM_MONTH[MON_LASTDAY]
+			            )
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Presentation\Rolling Trends
+		lineageTag: 4a4a1cdb-a44e-4e66-8750-ae17f55a61f9
+
+	/// Presentation measure displaying twelve monthly observations of the selected ARR scenario ending at the selected reporting month; does not sum ARR across months.
+	measure 'Selected ARR Rolling 12M' =
+			
+			VAR SelectedMonth =
+			    SELECTEDVALUE(DIM_MONTH[MON_LASTDAY])
+			
+			VAR AxisMonth =
+			    SELECTEDVALUE(RPT_ROLLING_MONTH_AXIS[MON_LASTDAY])
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(SelectedMonth)
+			            && NOT ISBLANK(AxisMonth)
+			            && AxisMonth > EOMONTH(SelectedMonth, -12)
+			            && AxisMonth <= SelectedMonth,
+			        CALCULATE(
+			            [Selected ARR],
+			            REMOVEFILTERS(DIM_MONTH),
+			            TREATAS(
+			                { AxisMonth },
+			                DIM_MONTH[MON_LASTDAY]
+			            )
+			        )
+			    )
+		displayFolder: Presentation\Rolling Trends
+		lineageTag: 2a957662-e48d-44b8-b6c7-e7d3e1268cfe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Month-end value copied from DIM_MONTH for the disconnected rolling chart axis.
+	column MON_LASTDAY
+		formatString: MMM yyyy
+		lineageTag: 2adf0ed3-e0c8-4ef8-831b-0a74eb0f7338
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: DIM_MONTH[MON_LASTDAY]
+
+		variation Variation
+			isDefault
+			relationship: dbf17a93-2688-4266-a5c0-4449151b9bd1
+			defaultHierarchy: LocalDateTable_06871b8f-53c6-4350-8deb-52be608edaad.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition RPT_ROLLING_MONTH_AXIS = calculated
+		mode: import
+		source =
+				
+				DISTINCT(
+				    DIM_MONTH[MON_LASTDAY]
+				)
+
+	annotation PBI_Id = 8006a9c6d34b4bfca6aa3b463d31b6d8
+

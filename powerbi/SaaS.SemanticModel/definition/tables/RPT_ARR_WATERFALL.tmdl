@@ -1,0 +1,47 @@
+/// Disconnected report axis defining the ordered categories of the ARR movement waterfall. Category
+/// labels and sort order control the display, not the financial fact grain.
+table RPT_ARR_WATERFALL
+	lineageTag: faba583d-686e-4811-93c3-8c6a9b7b4a02
+
+	/// Display movement category used by the waterfall measure. Current parameter values exclude Renewal.
+	column Bucket
+		displayFolder: Presentation\Chart Axis
+		lineageTag: 72795f60-b679-435e-9ec1-30ced881bbf4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bucket]
+		sortByColumn: SortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display ordinal for waterfall categories; not a monetary amount.
+	column SortOrder
+		formatString: 0
+		displayFolder: Presentation\Sort Columns
+		lineageTag: 203c0dd6-25b6-4c2c-96e4-26761997fad1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [SortOrder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RPT_ARR_WATERFALL = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Bucket", STRING,
+				    "SortOrder", INTEGER,
+				    {
+				        {"Starting ARR", 1},
+				        {"New Business", 2},
+				        {"Upsell", 4},
+				        {"Price Increase", 5},
+				        {"Downsell", 6},
+				        {"Cancellation", 7},
+				        {"Expired", 8}
+				    }
+				)
+
+	annotation PBI_Id = 460286cecd024f0887810d4117995bdc
+

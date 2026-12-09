@@ -1,0 +1,123 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fcbd2140400265d965ab",
+  "position": {
+    "x": 340,
+    "y": 605,
+    "z": 2000,
+    "height": 463,
+    "width": 1568,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "DIM_MONTH"
+                        }
+                      },
+                      "Hierarchy": "FISCALYEAR Hierarchy"
+                    }
+                  },
+                  "Level": "FISCALYEAR_MONTH"
+                }
+              },
+              "queryRef": "DIM_MONTH.FISCALYEAR Hierarchy.FISCALYEAR_MONTH",
+              "nativeQueryRef": "FISCALYEAR Hierarchy FISCALYEAR_MONTH",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_ARR"
+                    }
+                  },
+                  "Property": "Backdated Customers"
+                }
+              },
+              "queryRef": "FACT_ARR.Backdated Customers",
+              "nativeQueryRef": "Backdated Customers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_ARR"
+                    }
+                  },
+                  "Property": "Preliminary Customers"
+                }
+              },
+              "queryRef": "FACT_ARR.Preliminary Customers",
+              "nativeQueryRef": "Preliminary Customers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_ARR"
+                    }
+                  },
+                  "Property": "True Customers"
+                }
+              },
+              "queryRef": "FACT_ARR.True Customers",
+              "nativeQueryRef": "True Customers"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {}
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customers by Type'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stylePreset": [
+        {
+          "properties": {
+            "name": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Data labels'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

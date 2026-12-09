@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "2de0b7f98d5a0c42f4fa",
+  "position": {
+    "x": 340,
+    "y": 998,
+    "z": 7000,
+    "height": 70,
+    "width": 515,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FACT_BOOKING"
+                    }
+                  },
+                  "Property": "Last Booking Data Update"
+                }
+              },
+              "queryRef": "FACT_BOOKING.Last Booking Data Update",
+              "nativeQueryRef": "Last Booking Data Update"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

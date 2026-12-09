@@ -1,0 +1,74 @@
+/// Disconnected report-control table selecting Students or Launches as the displayed usage metric. Base
+/// student and launch measures remain separate business concepts.
+table RPT_USAGE_TYPE_SELECTOR
+	lineageTag: 727d9b83-73a9-4be2-8739-ad62e2b52bc8
+
+	/// Report-facing switch returning Students SYTD or Launches SYTD based on Usage Type Selector,
+	/// defaulting to Students. Use explicit metrics for business questions because the selected outputs
+	/// have different units.
+	measure 'Selected Usage SYTD' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_USAGE_TYPE_SELECTOR[Usage Type],
+			        "Students"
+			    ),
+			    "Students", [Students SYTD],
+			    "Launches", [Launches SYTD]
+			)
+		formatString: #,0
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: d8d98fba-31b8-45fc-b8e4-6754bd5a9de7
+
+	/// Report-facing switch returning Students Monthly or Launches Monthly based on Usage Type Selector,
+	/// defaulting to Students. Use explicit metrics for business questions because the selected outputs
+	/// have different units.
+	measure 'Selected Usage Monthly' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_USAGE_TYPE_SELECTOR[Usage Type],
+			        "Students"
+			    ),
+			    "Students", [Students Monthly],
+			    "Launches", [Launches Monthly]
+			)
+		formatString: 0
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: b99fc632-2d01-4b3c-9eb1-e36a4fe31893
+
+	/// Selected Students or Launches label (None without a single selection), used in dynamic report
+	/// titles.
+	measure 'Selected Usage Type Text' =
+			
+			SELECTEDVALUE(
+			    RPT_USAGE_TYPE_SELECTOR[Usage Type],
+			    "None"
+			)
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: 274cf176-df14-4132-9122-f1c0d83c320b
+
+	/// Selected display unit, Students or Launches; not a business grouping or an additive category.
+	column 'Usage Type'
+		displayFolder: Presentation\Parameters
+		lineageTag: 83493c0d-5ffb-41e9-bbe3-c89bf859ba81
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Usage Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RPT_USAGE_TYPE_SELECTOR = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Usage Type", STRING,
+				    {
+				        {"Students"},
+				        {"Launches"}
+				    }
+				)
+
+	annotation PBI_Id = 8c6e73fdb72d4a2d9208e6d85c2a8388
+

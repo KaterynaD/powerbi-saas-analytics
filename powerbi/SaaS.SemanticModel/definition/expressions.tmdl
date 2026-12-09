@@ -1,0 +1,127 @@
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 0de566cb-d237-4dd0-96bc-fd748b4921a6
+	queryGroup: 'Transform File from data_\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Parquet.Document(Parameter1, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+	lineageTag: bc2de809-5557-42e6-8e4e-a46ffbad9ec9
+	queryGroup: 'Transform File from data_'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\fact_arr\data_"),
+		    Navigation1 = Source{0}[Content]
+		in
+		    Navigation1
+	lineageTag: efa46d52-614d-4e40-b173-ad5a01dabaf0
+	queryGroup: 'Transform File from data_\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		    Source = Parquet.Document(Parameter1, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: 58db10b7-8a4c-4949-8f89-dee1781d9d35
+	queryGroup: 'Transform File from data_\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression Parameter2 = #"Sample File (2)" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File (2)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: dce14948-758d-4efd-9935-69d0e395d30b
+	queryGroup: 'Transform File from _data\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File (2)' =
+		let
+		    Source = Parquet.Document(Parameter2, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+	lineageTag: fcdea5ae-fbd3-4bce-862f-ceea20b9a673
+	queryGroup: 'Transform File from _data'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File (2)' =
+		let
+		    Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\fact_students_usage_monthly_snapshots\_data"),
+		    Navigation1 = Source{0}[Content]
+		in
+		    Navigation1
+	lineageTag: cd21eaf3-67f7-4e50-8167-5b3020d77631
+	queryGroup: 'Transform File from _data\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File (2)' =
+		let
+		    Source = (Parameter2 as binary) => let
+		    Source = Parquet.Document(Parameter2, [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+		in
+		    Source
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File (2)""}" ]
+	lineageTag: 00851bbf-ab3d-470e-937b-2fb63a1db939
+	queryGroup: 'Transform File from _data\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression 'Sample file (3)' =
+		let
+		  Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\dim_arr_audit"),
+		  #"Filtered hidden files" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+		  Navigation = #"Filtered hidden files"{0}[Content]
+		in
+		  Navigation
+	lineageTag: 6c0cf196-7a71-4754-8dd7-8bf68a1d9e91
+	queryGroup: 'Transform file from dim_arr_audit\Helper queries (2)'
+
+	annotation PBI_ResultType = Binary
+
+expression Parameter =
+		let
+		  Parameter = #"Sample file (3)" meta [IsParameterQuery = true, IsParameterQueryRequired = false, Type = type binary, BinaryIdentifier = #"Sample file (3)"]
+		in
+		  Parameter
+	lineageTag: 82a50f93-ab30-432d-9c26-69ba182ac304
+	queryGroup: 'Transform file from dim_arr_audit\Helper queries (2)'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample file (3)' =
+		let
+		  Source = Csv.Document(Parameter, [Delimiter = ",", Columns = 4, QuoteStyle = QuoteStyle.None]),
+		  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+		in
+		  #"Promoted headers"
+	lineageTag: 27f0bd47-7d8d-44f3-87a9-9494fa4a8f31
+	queryGroup: 'Transform file from dim_arr_audit'
+
+expression 'Transform file (3)' =
+		let
+		    Source = (Parameter as binary) => let
+		  Source = Csv.Document(Parameter, [Delimiter = ",", Columns = 4, QuoteStyle = QuoteStyle.None]),
+		  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+		in
+		  #"Promoted headers"
+		in
+		    Source
+	lineageTag: 40bf8183-c81c-4c5e-a73a-da243746e93d
+	queryGroup: 'Transform file from dim_arr_audit\Helper queries (2)'
+
+	annotation PBI_ResultType = Function
+

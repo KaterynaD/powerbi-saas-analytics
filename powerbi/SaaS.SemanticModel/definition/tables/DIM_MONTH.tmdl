@@ -1,0 +1,882 @@
+/// Shared month calendar for ARR, bookings, usage and licensed capacity. Use MON_LASTDAY for reporting
+/// and time comparisons. Fiscal and school years run July through June; year and month attributes are
+/// calendar dimensions, not additive numbers.
+table DIM_MONTH
+	lineageTag: 11a2b14d-6a55-4003-8116-399635020bca
+
+	/// Reporting calendar year-month key. It is an identifier, not an additive number.
+	column MON_YEAR
+		dataType: double
+		lineageTag: ed443cdc-79ca-4070-b54e-bf9f4ae48bc4
+		summarizeBy: sum
+		sourceColumn: MON_YEAR
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prior month: reporting calendar year-month key. It is an identifier, not an additive number.
+	column PREV_MON_YEAR
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 475b836b-9640-4e35-87e9-8059105b75c7
+		summarizeBy: sum
+		sourceColumn: PREV_MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Next month: reporting calendar year-month key. It is an identifier, not an additive number.
+	column NEXT_MON_YEAR
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 3cfd0609-27d1-46ad-b7c9-80cf10cfab6a
+		summarizeBy: sum
+		sourceColumn: NEXT_MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// First calendar date of the reporting month.
+	column MON_FIRSTDAY
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 64847329-070d-4859-aafd-571c96b236e5
+		summarizeBy: none
+		sourceColumn: MON_FIRSTDAY
+
+		variation Variation
+			isDefault
+			relationship: 81664631-21dd-4cf3-938b-19e4fdbb84cb
+			defaultHierarchy: LocalDateTable_391da68d-11d0-4c70-aa29-786c940b78f5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: first calendar date of the reporting month.
+	column PREV_MON_FIRSTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 3a209cad-66a9-4b15-8569-92f00903218b
+		summarizeBy: none
+		sourceColumn: PREV_MON_FIRSTDAY
+
+		variation Variation
+			isDefault
+			relationship: de65978b-ca5f-4910-a791-0f442359f944
+			defaultHierarchy: LocalDateTable_682ced8c-5a13-4309-8a85-7d1a5bd4d207.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: first calendar date of the reporting month.
+	column NEXT_MON_FIRSTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: efdc5136-c9f2-418d-8d21-649d7768425c
+		summarizeBy: none
+		sourceColumn: NEXT_MON_FIRSTDAY
+
+		variation Variation
+			isDefault
+			relationship: 1f72867e-7de5-4988-83e7-22ec24c0ec54
+			defaultHierarchy: LocalDateTable_9e22b6a2-8eda-41a1-9342-3300b0cfbafe.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Last calendar date of the reporting month; shared month relationship/filter key.
+	column MON_LASTDAY
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 20c3cff6-184d-4a8e-81f2-c22c8dd21044
+		summarizeBy: none
+		sourceColumn: MON_LASTDAY
+
+		variation Variation
+			isDefault
+			relationship: 213f4a5b-5d30-45f5-beec-4445296e1901
+			defaultHierarchy: LocalDateTable_cd326e06-3efb-4ca5-ac27-33f91be32db5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: last calendar date of the reporting month; shared month relationship/filter key.
+	column PREV_MON_LASTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: f52974fd-9eb9-4ad2-899a-48d2c96ff726
+		summarizeBy: none
+		sourceColumn: PREV_MON_LASTDAY
+
+		variation Variation
+			isDefault
+			relationship: 0164c47f-4b78-4607-b37a-24064a30b0dc
+			defaultHierarchy: LocalDateTable_5577ab9d-5799-435d-a97e-bf4d5895185a.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: last calendar date of the reporting month; shared month relationship/filter key.
+	column NEXT_MON_LASTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 429483ad-9420-484d-8387-9fcb2fb370ee
+		summarizeBy: none
+		sourceColumn: NEXT_MON_LASTDAY
+
+		variation Variation
+			isDefault
+			relationship: 32eeae41-6ba0-46f7-ab42-fae254bdd4d1
+			defaultHierarchy: LocalDateTable_827bfa88-5763-4219-95ff-c1d021dfd4ce.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Fiscal year label for the reporting month, using July–June.
+	column FISCALYEAR
+		dataType: string
+		lineageTag: 63bf5024-5694-47b3-a7e5-75820ae2f31c
+		summarizeBy: none
+		sourceColumn: FISCALYEAR
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prior month: fiscal year label for the reporting month, using July–June.
+	column PREV_MON_FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 468810b8-4740-4cfb-8574-5db44ea78e2f
+		summarizeBy: none
+		sourceColumn: PREV_MON_FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Next month: fiscal year label for the reporting month, using July–June.
+	column NEXT_MON_FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 4326807e-8654-4711-a060-73c0ac9b4204
+		summarizeBy: none
+		sourceColumn: NEXT_MON_FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fiscal month ordinal with July = 1 and June = 12.
+	column FISCALYEAR_MON
+		dataType: int64
+		isNullable: false
+		lineageTag: 4fc82f81-f551-4e53-a9af-aba5c5e9a1b8
+		summarizeBy: none
+		sourceColumn: FISCALYEAR_MON
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prior month: fiscal month ordinal with July = 1 and June = 12.
+	column PREV_MON_FISCALYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 73e43ad4-c364-4c51-8593-4b1a1b6ba034
+		summarizeBy: sum
+		sourceColumn: PREV_MON_FISCALYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Next month: fiscal month ordinal with July = 1 and June = 12.
+	column NEXT_MON_FISCALYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: a4fad8be-ac5c-42c8-8506-ab7e09e452ac
+		summarizeBy: sum
+		sourceColumn: NEXT_MON_FISCALYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// First date of the fiscal year (July 1).
+	column FISCALYEAR_STARTDATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 48a7e9f7-9c01-44ee-928f-20005aa55a24
+		summarizeBy: none
+		sourceColumn: FISCALYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 7277aad8-f5f0-4b18-9ae6-4e7035db7532
+			defaultHierarchy: LocalDateTable_6d05943e-7d48-4696-b7d6-3238e1bf1ee9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: first date of the fiscal year (July 1).
+	column PREV_MON_FISCALYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 820fc0c6-4c50-4a8d-bc88-114bf406091f
+		summarizeBy: none
+		sourceColumn: PREV_MON_FISCALYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 8c53ce88-c78a-4afd-972b-ec8d1bdd75cd
+			defaultHierarchy: LocalDateTable_99b070b0-9b77-413d-8f28-1cf7cb54159f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: first date of the fiscal year (July 1).
+	column NEXT_MON_FISCALYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 3cefa667-9888-4700-9a23-6dd9f48b7624
+		summarizeBy: none
+		sourceColumn: NEXT_MON_FISCALYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 220fad03-6ca9-4455-8a49-cd86f45e8368
+			defaultHierarchy: LocalDateTable_fb510767-dce3-4747-bb62-3442c91ef271.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Last date of the fiscal year (June 30).
+	column FISCALYEAR_ENDDATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 56f10b0b-9b51-408d-b007-15a29ee8c110
+		summarizeBy: none
+		sourceColumn: FISCALYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 3c6d3582-353a-441a-bba7-f9962e6ac2d6
+			defaultHierarchy: LocalDateTable_0aa02b41-fd2b-462f-9c10-35f846b9b660.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: last date of the fiscal year (June 30).
+	column PREV_MON_FISCALYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: d3d5fcc2-759d-4688-8b26-b5e09b4adff7
+		summarizeBy: none
+		sourceColumn: PREV_MON_FISCALYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 9c8e07ce-308b-44d4-ba40-71a45daca079
+			defaultHierarchy: LocalDateTable_acbf0e3b-644f-4634-8e26-70a33dfabf8d.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: last date of the fiscal year (June 30).
+	column NEXT_MON_FISCALYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 71c425bf-cd6f-4f50-b52a-06d5eb097ec9
+		summarizeBy: none
+		sourceColumn: NEXT_MON_FISCALYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: e23360d4-0590-42e0-ac71-419c3baf181f
+			defaultHierarchy: LocalDateTable_4a310566-539a-4602-bd29-fefa838a4a8b.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// School year label for the reporting month, using July–June.
+	column SCHOOLYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: b51e5cb0-a2c5-42ee-96a2-fa819d6d7903
+		summarizeBy: none
+		sourceColumn: SCHOOLYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prior month: school year label for the reporting month, using July–June.
+	column PREV_MON_SCHOOLYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 3062db51-f5e9-49e6-9d31-6a3ca26b0d1a
+		summarizeBy: none
+		sourceColumn: PREV_MON_SCHOOLYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Next month: school year label for the reporting month, using July–June.
+	column NEXT_MON_SCHOOLYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 08e024e2-0337-4359-9303-34f0b06ad990
+		summarizeBy: none
+		sourceColumn: NEXT_MON_SCHOOLYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// School-year month ordinal with July = 1 and June = 12.
+	column SCHOOLYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: bda6fb9c-77f5-4a6b-9f54-5c8d9d7161ab
+		summarizeBy: sum
+		sourceColumn: SCHOOLYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prior month: school-year month ordinal with July = 1 and June = 12.
+	column PREV_MON_SCHOOLYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 7cd7fa93-f7af-4f2e-a16a-ce665583e47f
+		summarizeBy: sum
+		sourceColumn: PREV_MON_SCHOOLYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Next month: school-year month ordinal with July = 1 and June = 12.
+	column NEXT_MON_SCHOOLYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: cab3cce1-8f4e-4f19-8c4f-b40f690cc5e3
+		summarizeBy: sum
+		sourceColumn: NEXT_MON_SCHOOLYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// First date of the school year (July 1).
+	column SCHOOLYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: bb2f11df-84a1-4bd9-b680-8eda964f7d38
+		summarizeBy: none
+		sourceColumn: SCHOOLYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 3b7eeaba-4163-4b44-973d-9f256c4f5f67
+			defaultHierarchy: LocalDateTable_266c7dbc-e20e-49b5-a7a7-6a5707e96d61.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: first date of the school year (July 1).
+	column PREV_MON_SCHOOLYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 9196dd57-dc96-4759-b928-477571646ec6
+		summarizeBy: none
+		sourceColumn: PREV_MON_SCHOOLYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 4dc4188c-5acf-4351-a3fe-f4632daae5c6
+			defaultHierarchy: LocalDateTable_3a688baf-c9cb-42a1-9f6d-ceadee4dd838.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: first date of the school year (July 1).
+	column NEXT_MON_SCHOOLYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 99945429-6ad4-4ac5-a2cd-99450a4f01d5
+		summarizeBy: none
+		sourceColumn: NEXT_MON_SCHOOLYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 7e421cae-31ab-4761-87cd-5271b37640eb
+			defaultHierarchy: LocalDateTable_c6b9d96f-749a-447c-92cc-a0accf50b81f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Last date of the school year (June 30).
+	column SCHOOLYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: b7fe0eb2-e3d0-4b09-a472-b50f828a71c9
+		summarizeBy: none
+		sourceColumn: SCHOOLYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 49ea8cad-e4d7-4ca8-88c4-1706a206d2a4
+			defaultHierarchy: LocalDateTable_4e9e2389-10ec-4ad5-8a42-867da7ba044e.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior month: last date of the school year (June 30).
+	column PREV_MON_SCHOOLYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 9f65072f-ca4a-412e-b293-ccd5a660170d
+		summarizeBy: none
+		sourceColumn: PREV_MON_SCHOOLYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: acd86310-c2bc-443c-a87c-eb215dfa6b00
+			defaultHierarchy: LocalDateTable_3b635d59-e660-4aca-8a8f-f7289ddaf219.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next month: last date of the school year (June 30).
+	column NEXT_MON_SCHOOLYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: e021ddb2-3b0d-43d2-95d7-b978a610cd68
+		summarizeBy: none
+		sourceColumn: NEXT_MON_SCHOOLYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 9469db9a-d128-4199-b5a7-b78abc58fdbf
+			defaultHierarchy: LocalDateTable_78521199-3cab-4ad1-8c63-dbe1d28e85d2.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior fiscal year: fiscal year label for the reporting month, using July–June.
+	column PREV_FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 3309e02a-100e-4870-8194-f046d5d42faa
+		summarizeBy: none
+		sourceColumn: PREV_FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Next fiscal year: fiscal year label for the reporting month, using July–June.
+	column NEXT_FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 20a3f4bd-bf40-4682-b448-d102b4a11b19
+		summarizeBy: none
+		sourceColumn: NEXT_FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prior fiscal year: first date of the fiscal year (July 1).
+	column PREV_FISCALYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 9f037b48-c35e-4db4-9452-6130893e93a8
+		summarizeBy: none
+		sourceColumn: PREV_FISCALYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: a91bc696-0bc4-4aa8-8359-338ef1486e7c
+			defaultHierarchy: LocalDateTable_8313123a-0a28-4bb9-b268-557101e4ff8c.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next fiscal year: first date of the fiscal year (July 1).
+	column NEXT_FISCALYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 130aecb8-7d8c-4d7e-936e-7fe98e740493
+		summarizeBy: none
+		sourceColumn: NEXT_FISCALYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 4cff1f36-1309-4817-9b99-d758796859e6
+			defaultHierarchy: LocalDateTable_6e4f1c80-2a02-4ebc-9cc7-4b170fdaf63d.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior fiscal year: last date of the fiscal year (June 30).
+	column PREV_FISCALYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 03ead245-8660-43fc-8677-5e7d3848ee1e
+		summarizeBy: none
+		sourceColumn: PREV_FISCALYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: a636b6c2-9f0d-4311-858e-19791c7e3f99
+			defaultHierarchy: LocalDateTable_ba95a832-c368-445c-b57f-dfce42ab7ea2.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next fiscal year: last date of the fiscal year (June 30).
+	column NEXT_FISCALYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 3acaf45d-7350-4b88-856e-4f0b5f1aed36
+		summarizeBy: none
+		sourceColumn: NEXT_FISCALYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 6d319150-fe29-4b18-a436-ee06f45e74ab
+			defaultHierarchy: LocalDateTable_78063ebe-d2dd-48a7-8142-2c20cd6575b4.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior school year: school year label for the reporting month, using July–June.
+	column PREV_SCHOOLYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 72bed627-8b78-4778-accc-a673cd65ebe1
+		summarizeBy: none
+		sourceColumn: PREV_SCHOOLYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Next school year: school year label for the reporting month, using July–June.
+	column NEXT_SCHOOLYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: f01849b9-880d-4b6e-b130-7e0f9014e487
+		summarizeBy: none
+		sourceColumn: NEXT_SCHOOLYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prior school year: first date of the school year (July 1).
+	column PREV_SCHOOLYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: d4be609c-3ff4-42ec-b6f6-ffa418ea7103
+		summarizeBy: none
+		sourceColumn: PREV_SCHOOLYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 0fe39d31-f31f-4e13-9cdd-29a5c52fec35
+			defaultHierarchy: LocalDateTable_ab1a8523-0f6c-460e-ad0e-c835b25959cc.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next school year: first date of the school year (July 1).
+	column NEXT_SCHOOLYEAR_STARTDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: adcdd695-4704-4987-8d17-d09314c062f5
+		summarizeBy: none
+		sourceColumn: NEXT_SCHOOLYEAR_STARTDATE
+
+		variation Variation
+			isDefault
+			relationship: 6e50dc2d-2cfe-4f08-bf89-22880784bece
+			defaultHierarchy: LocalDateTable_332f0824-5525-4cf0-b7ae-b1e2e7b8d26a.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Prior school year: last date of the school year (June 30).
+	column PREV_SCHOOLYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 2bbe0f56-0c87-4b3c-89e1-7c1c5dc76763
+		summarizeBy: none
+		sourceColumn: PREV_SCHOOLYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: b3e3aaa4-7921-4b62-8255-bcb145a2a569
+			defaultHierarchy: LocalDateTable_60ca9937-4755-4366-b396-2136fe47d11f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Next school year: last date of the school year (June 30).
+	column NEXT_SCHOOLYEAR_ENDDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 734a28aa-8932-49e3-89c1-ec5e2afbebef
+		summarizeBy: none
+		sourceColumn: NEXT_SCHOOLYEAR_ENDDATE
+
+		variation Variation
+			isDefault
+			relationship: 48c3cb4d-439a-448e-9f5a-36296b8fa543
+			defaultHierarchy: LocalDateTable_0e073364-8659-415c-8523-3291cfdf5848.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Full calendar month name from MON_LASTDAY.
+	column MONTH_NAME = FORMAT(DIM_MONTH[MON_LASTDAY], "MMMM")
+		displayFolder: Business Attributes\Calendar
+		lineageTag: 2a6940d3-4072-4e84-8d18-4c97c0d44da7
+		summarizeBy: none
+		sortByColumn: 'Calendar Month Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Abbreviated calendar month name from MON_LASTDAY.
+	column MONTH_SHORT = FORMAT(DIM_MONTH[MON_LASTDAY], "MMM")
+		displayFolder: Presentation\Display Columns
+		lineageTag: 1c227dd1-9f48-4263-8c26-ab5d0c0fb56f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fiscal-month display label combining the fiscal month ordinal and abbreviated month name; sorted by
+	/// FISCALYEAR_MON.
+	column FISCALYEAR_MONTH = ```
+			
+			    FORMAT(DIM_MONTH[FISCALYEAR_MON], "0")
+			    & " - "
+			    & DIM_MONTH[MONTH_SHORT]
+			```
+		displayFolder: Presentation\Display Columns
+		lineageTag: 018eeda4-8aa5-45cb-bf3b-a084f6b1e8a3
+		summarizeBy: none
+		sortByColumn: FISCALYEAR_MON
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calendar year of the reporting month end (January–December); distinct from the July–June fiscal year.
+	column 'Calendar Year' =
+			
+			YEAR(DIM_MONTH[MON_LASTDAY])
+		formatString: 0
+		displayFolder: Business Attributes\Calendar
+		lineageTag: d52ab61d-7bc9-4d2b-820b-9931495800ae
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calendar month ordinal derived from the reporting month end (January = 1, December = 12); used to sort month names.
+	column 'Calendar Month Number' =
+			
+			MONTH(DIM_MONTH[MON_LASTDAY])
+		formatString: 0
+		displayFolder: Business Attributes\Calendar
+		lineageTag: 4bc80ede-9ccb-408c-81ea-f956c288c3af
+		summarizeBy: sum
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Drill path from fiscal year to fiscal month in July–June calendar order.
+	hierarchy 'FISCALYEAR Hierarchy'
+		lineageTag: 7e53bbde-53d8-4044-b6c3-cead09d3ee32
+
+		level FISCALYEAR
+			lineageTag: c9bdeca6-0977-400f-b131-20b7561c95bc
+			column: FISCALYEAR
+
+		level FISCALYEAR_MONTH
+			lineageTag: 9227b729-a24a-4d3b-b552-c62e0e00161d
+			column: FISCALYEAR_MONTH
+
+		changedProperty = IsHidden
+
+	partition DIM_MONTH = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(
+				        File.Contents(
+				            "C:\Kate\Projects\PowerBI\Data\dim_month\_data\data_01c8c9a8-030a-2945-0012-e4b20018b77e_0_0_0.snappy.parquet"
+				        )
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

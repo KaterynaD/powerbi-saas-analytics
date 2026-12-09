@@ -1,0 +1,291 @@
+/// Booking records by reporting month, account, opportunity, product and bucket. MonthlyBooking records
+/// represent monthly flows; Booking records supply cumulative YTD values. Do not sum both record types
+/// or consecutive YTD snapshots.
+table FACT_BOOKING
+	lineageTag: 3345be35-08e1-4eaf-a94d-b683e7653859
+
+	/// Sum of TOTAL_PRICE from Booking records at the latest selected month-end snapshot; represents fiscal
+	/// year-to-date bookings within the July–June calendar. Use the cumulative snapshot rather than summing
+	/// consecutive YTD values.
+	measure 'YTD Bookings' =
+			
+			VAR LastMonth = MAX(DIM_MONTH[MON_LASTDAY])
+			RETURN
+			    CALCULATE(
+			        SUM(FACT_BOOKING[TOTAL_PRICE]),
+			        FACT_BOOKING[RECORD_TYPE] = "Booking",
+			        DIM_MONTH[MON_LASTDAY] = LastMonth
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Bookings
+		lineageTag: 0704ea6b-a120-481d-b59d-e636e128fedd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Sum of TOTAL_PRICE for MonthlyBooking records in the selected period. Represents monthly booking
+	/// flows and can be summed across months when filters and record grain are consistent.
+	measure 'Monthly Bookings' =
+			
+			CALCULATE(
+			    SUM(FACT_BOOKING[TOTAL_PRICE]),
+			    FACT_BOOKING[RECORD_TYPE] = "MonthlyBooking"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Bookings
+		lineageTag: b4e1416e-66b7-4907-ba7d-d98da74f1e14
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Monthly Bookings for the same selected month(s) one year earlier using Time Comparison = PY. Retains
+	/// the aggregation behavior of Monthly Bookings.
+	measure 'Monthly Bookings PY' =
+			
+			CALCULATE([Monthly Bookings], 'Time Comparison'[Period] = "PY")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Bookings\Prior Year
+		lineageTag: aa03fa5c-c0de-4e0c-a93c-24017d33a05f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// YTD Bookings for the same selected month(s) one year earlier using Time Comparison = PY. Retains the
+	/// aggregation behavior of YTD Bookings.
+	measure 'YTD Bookings PY' =
+			
+			CALCULATE([YTD Bookings], 'Time Comparison'[Period] = "PY")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Bookings\Prior Year
+		lineageTag: 533ac7fd-c686-4d4f-b0fc-364268f18b6e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Formatted MM/dd/yyyy maximum Booking LOADDATE in the current filter context, intended for a report
+	/// freshness label. Returns text, not a timestamp or refresh SLA.
+	measure 'Last Booking Data Update' =
+			
+			FORMAT(MAX(FACT_BOOKING[LOADDATE]), "MM/dd/yyyy")
+		displayFolder: Presentation\Data Freshness
+		lineageTag: ade3fad4-6b3d-4808-9c8b-7b966cf0893b
+
+	/// Record category distinguishing MonthlyBooking monthly flows from Booking cumulative YTD snapshots;
+	/// select the correct measure rather than sum both.
+	column RECORD_TYPE
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 0bb3b4d7-4a28-421b-8b5b-ce0249081a2b
+		summarizeBy: none
+		sourceColumn: RECORD_TYPE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source reporting year-month key, not a numeric metric. Use DIM_MONTH for time filtering.
+	column MON_YEAR
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 242be056-eead-4e64-b3bb-5042e8ba6752
+		summarizeBy: sum
+		sourceColumn: MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Reporting month end, related to DIM_MONTH[MON_LASTDAY]. Use the shared calendar for reporting.
+	column MON_LASTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 9ac10fa7-4672-46e2-9aca-63524e76cd7d
+		summarizeBy: none
+		sourceColumn: MON_LASTDAY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Fiscal year label on the source record; July through June. Prefer DIM_MONTH attributes.
+	column FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: eb4f4bc8-ae2d-4ed2-8438-464af72ff527
+		summarizeBy: none
+		sourceColumn: FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fiscal month ordinal (July = 1, June = 12). Prefer DIM_MONTH attributes.
+	column FISCALYEAR_MON
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: d5e9969f-ee5f-4df5-962e-27af3694e9a2
+		summarizeBy: sum
+		sourceColumn: FISCALYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Source account ID; foreign key to DIM_ACCOUNT[ACCOUNT_ID].
+	column ACCOUNT_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 9c5b074a-0942-4787-b200-04f5825d3f9d
+		summarizeBy: none
+		sourceColumn: ACCOUNT_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce opportunity identifier associated with the record.
+	column OPPORTUNITY_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 748c06b2-bdf1-40cd-b5e4-6c62b285fb14
+		summarizeBy: none
+		sourceColumn: OPPORTUNITY_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce product identifier associated with the record.
+	column SFDC_PRODUCT_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: de538cc8-fbc9-43dd-b6ad-aeda5bed9a24
+		summarizeBy: none
+		sourceColumn: SFDC_PRODUCT_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source-defined booking or ARR business-event/revenue bucket. Use Class for simplified grouping;
+	/// preserve distinctions in detailed analysis.
+	column BUCKET
+		dataType: string
+		lineageTag: 87bd79e2-aa40-4885-b7a8-0aef2c5e985f
+		summarizeBy: none
+		sourceColumn: BUCKET
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce bucket classification before the modeled business grouping.
+	column BUCKET_SFDC
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 3499df08-fb9f-41d2-bf00-bb460c8c57b7
+		summarizeBy: none
+		sourceColumn: BUCKET_SFDC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source total price amount associated with the record. Aggregate only through the applicable
+	/// record-type measure.
+	column TOTAL_PRICE
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 6d3969a5-ae61-41be-9bd6-598ecf08b915
+		summarizeBy: sum
+		sourceColumn: TOTAL_PRICE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Source data load date associated with the fact record; not the Power BI refresh timestamp.
+	column LOADDATE
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		displayFolder: Hidden
+		lineageTag: acc21093-e329-4d0a-92f5-ff5565b75c41
+		summarizeBy: none
+		sourceColumn: LOADDATE
+
+		variation Variation
+			isDefault
+			relationship: 667bf786-fad2-444f-a919-d06027fcb1df
+			defaultHierarchy: LocalDateTable_151390f1-0962-481d-a636-c4f19bcb99a6.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Simplified source bucket classification used by reports. Combines New Business, Renewal, Upsell or
+	/// Unknown with revenue type ARR or NRR according to the explicit bucket mapping in DAX.
+	column Class =
+			
+			VAR CurrentBucket = FACT_BOOKING[BUCKET]
+			
+			VAR BookingClass =
+			    SWITCH(
+			        TRUE(),
+			        CONTAINSSTRING(CurrentBucket, "New Business"), "New Business",
+			        CONTAINSSTRING(CurrentBucket, "Renewal"), "Renewal",
+			        CONTAINSSTRING(CurrentBucket, "Upsell"), "Upsell",
+			        "Unknown"
+			    )
+			
+			VAR RevenueType =
+			    IF(
+			        CurrentBucket IN {
+			            "New Business: ARR",
+			            "New Business: Biz Dev",
+			            "Renewal: ARR",
+			            "Renewal: Biz Dev",
+			            "Upsell: ARR",
+			            "Upsell: Biz Dev",
+			            "Reseller ARR Renewal",
+			            "Reseller ARR Upsell"
+			        },
+			        "ARR",
+			        "NRR"
+			    )
+			
+			RETURN
+			    BookingClass & ": " & RevenueType
+		displayFolder: Business Attributes\Classification
+		lineageTag: e7e0aa97-102c-4c86-a45e-c943792e27b0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_BOOKING = m
+		mode: import
+		source =
+				let
+				    FACT_BOOKING = Parquet.Document(
+				        File.Contents(
+				            "C:\Kate\Projects\PowerBI\Data\fact_booking\_data\data_01c8c9a9-030a-24ff-0012-e4b200194376_0_0_0.snappy.parquet"
+				        )
+				    )
+				in
+				    FACT_BOOKING
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,51 @@
+# Power BI local state, imported data cache, and unapplied changes
+**/.pbi/
+*.abf
+*.pbix
+*.pbit
+
+# Source data / extracts (not distributed with this portfolio)
+/data/
+/powerbi/data/
+**/data/raw/
+**/data/staging/
+*.csv
+*.tsv
+*.parquet
+*.arrow
+*.feather
+*.xlsx
+*.xls
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.avro
+*.orc
+*.jsonl
+
+# Local credentials / environment configuration
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+
+# Temporary files and IDE / OS metadata
+*.tmp
+*.bak
+*.log
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+
+# Intentionally tracked: .pbip, .pbism, .pbir, .tmdl, report JSON,
+# .platform, diagram layouts, static report resources, PDF and PNG docs.
+# Do NOT ignore *.json or the entire .SemanticModel / .Report folders.

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0fa50610f2bf4dac84e1",
+  "position": {
+    "x": 867,
+    "y": 130,
+    "z": 4000,
+    "height": 134,
+    "width": 251,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "kpi",
+    "query": {
+      "queryState": {
+        "Goal": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RPT_ARR_TYPE_SELECTOR"
+                    }
+                  },
+                  "Property": "Selected ARR PY"
+                }
+              },
+              "queryRef": "RPT_ARR_TYPE_SELECTOR.Selected ARR PY",
+              "nativeQueryRef": "Selected ARR PY"
+            }
+          ]
+        },
+        "Indicator": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RPT_ARR_TYPE_SELECTOR"
+                    }
+                  },
+                  "Property": "Selected ARR"
+                }
+              },
+              "queryRef": "RPT_ARR_TYPE_SELECTOR.Selected ARR",
+              "nativeQueryRef": "Selected ARR"
+            }
+          ]
+        },
+        "TrendLine": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DIM_MONTH"
+                    }
+                  },
+                  "Property": "MON_LASTDAY"
+                }
+              },
+              "queryRef": "DIM_MONTH.MON_LASTDAY",
+              "nativeQueryRef": "MON_LASTDAY"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "goals": [
+        {
+          "properties": {
+            "goalText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Previous Year'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RPT_ARR_TYPE_SELECTOR"
+                    }
+                  },
+                  "Property": "Selected ARR Type Text"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

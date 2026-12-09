@@ -1,0 +1,172 @@
+/// Source ARR audit records associating opportunity-month keys with issue identifiers. Supports investigation of data quality exceptions; multiple records may refer to the same opportunity-month.
+table DIM_ARR_AUDIT
+	lineageTag: 571d37be-6612-43f7-b89a-463de6aa9483
+
+	/// Reporting month identifier for the audited record.
+	column MON_YEAR
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 0a308254-5d88-490e-85f1-0fbd63843031
+		summarizeBy: sum
+		sourceColumn: MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source opportunity identifier associated with the audit record.
+	column OPPORTUNITY_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: c6230a07-d522-4b56-9747-39a2a66cdbbd
+		summarizeBy: none
+		sourceColumn: OPPORTUNITY_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Opportunity-month key used to associate this audit record with ARR fact records.
+	column OPPORTUNITY_MONTH_KEY
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 6dfb7b76-368c-43c0-9aa6-ec308bbaf984
+		summarizeBy: none
+		sourceColumn: OPPORTUNITY_MONTH_KEY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Imported source file name for tracing the audit record.
+	column 'Source.Name'
+		dataType: string
+		lineageTag: 18c29f33-00cd-4d06-af01-c30dc985c076
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifier linking the audit record to its issue definition in DIM_ARR_ISSUE.
+	column ISSUE_ID
+		dataType: string
+		lineageTag: 9e282736-7682-4792-8472-ed7a747a68f9
+		summarizeBy: none
+		sourceColumn: ISSUE_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source load timestamp for the audit record.
+	column LOADDATE
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 203a26e5-d969-469a-8e7c-4869362e6536
+		summarizeBy: none
+		sourceColumn: LOADDATE
+
+		variation Variation
+			isDefault
+			relationship: 843c5778-29c6-4383-a770-461e5ad635cb
+			defaultHierarchy: LocalDateTable_8a658f90-c50f-4588-8a4b-fbf269fdec1a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DIM_ARR_AUDIT = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\dim_arr_audit"),
+				    #"Filtered hidden files" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+				    #"Added custom" = let
+				        rootPath = Text.TrimEnd(Value.Metadata(Value.Type(#"Filtered hidden files"))[FileSystemTable.RootPath]?, "\"),
+				        combinePaths = (path1, path2) => Text.Combine({Text.TrimEnd(path1, "\"), path2}, "\"),
+				        getRelativePath = (path, relativeTo) => Text.Middle(path, Text.Length(relativeTo) + 1)
+				    in
+				        Table.AddColumn(#"Filtered hidden files", "Relative Path", each getRelativePath(combinePaths([Folder Path], [Name]), rootPath), type text),
+				
+				    #"Invoke custom function" = Table.AddColumn(#"Added custom", "Transform file (3)", each #"Transform file (3)"([Content])),
+				    #"Renamed columns" = Table.RenameColumns(#"Invoke custom function", {{"Relative Path", "Source.Name"}}),
+				    #"Removed other columns" = Table.SelectColumns(#"Renamed columns", {"Source.Name", "Transform file (3)"}),
+				    #"Expanded table column" = Table.ExpandTableColumn(#"Removed other columns", "Transform file (3)", Table.ColumnNames(#"Transform file (3)"(#"Sample file (3)"))),
+				
+				    #"Changed column type" = Table.TransformColumnTypes(#"Expanded table column", {{"mon_year", Int64.Type}, {"opportunity_id", type text}, {"issue_id", type text}, {"loaddate", type datetime}}),
+				
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed column type",{{"opportunity_id", "OPPORTUNITY_ID"}, {"mon_year", "MON_YEAR"}, {"issue_id", "ISSUE_ID"}, {"loaddate", "LOADDATE"}}),
+				
+				    #"Added custom 1" = Table.TransformColumnTypes(
+				        Table.AddColumn(
+				            #"Renamed Columns",
+				            "OPPORTUNITY_MONTH_KEY",
+				            each Text.From([MON_YEAR]) & "|" & Text.From([OPPORTUNITY_ID])
+				        ),
+				        {{"OPPORTUNITY_MONTH_KEY", type text}}
+				    ),
+				
+				    // Get unique opportunity-month combinations from FACT_ARR
+				    #"All Opportunity Months" = Table.Distinct(
+				        Table.SelectColumns(
+				            FACT_ARR,
+				            {"MON_YEAR", "OPPORTUNITY_ID", "OPPORTUNITY_MONTH_KEY"}
+				        ),
+				        {"OPPORTUNITY_MONTH_KEY"}
+				    ),
+				
+				    // Exclude invalid opportunity keys
+				    #"Valid Opportunity Keys" = Table.SelectRows(
+				        #"All Opportunity Months",
+				        each [MON_YEAR] <> null
+				            and [OPPORTUNITY_ID] <> null
+				            and Text.Trim([OPPORTUNITY_ID]) <> ""
+				            and [OPPORTUNITY_MONTH_KEY] <> null
+				    ),
+				
+				    // Find opportunities without issues
+				    #"No Issues" = Table.NestedJoin(
+				        #"Valid Opportunity Keys",
+				        {"OPPORTUNITY_MONTH_KEY"},
+				        #"Added custom 1",
+				        {"OPPORTUNITY_MONTH_KEY"},
+				        "AuditMatch",
+				        JoinKind.LeftAnti
+				    ),
+				
+				    #"Removed AuditMatch" = Table.RemoveColumns(
+				        #"No Issues",
+				        {"AuditMatch"}
+				    ),
+				
+				    // Assign the synthetic No Issues identifier
+				    #"Added Issue ID" = Table.AddColumn(
+				        #"Removed AuditMatch",
+				        "ISSUE_ID",
+				        each "-1",
+				        type text
+				    ),
+				
+				    #"Added LoadDate" = Table.AddColumn(
+				        #"Added Issue ID",
+				        "LOADDATE",
+				        each null,
+				        type nullable datetime
+				    ),
+				
+				    #"Added Source Name" = Table.AddColumn(
+				        #"Added LoadDate",
+				        "Source.Name",
+				        each "Generated: No Issues",
+				        type text
+				    ),
+				
+				    // Append generated records to the original audit table
+				    #"Completed Audit" = Table.Combine(
+				        {#"Added custom 1", #"Added Source Name"}
+				    )
+				in
+				    #"Completed Audit"
+
+	annotation PBI_ResultType = Table
+

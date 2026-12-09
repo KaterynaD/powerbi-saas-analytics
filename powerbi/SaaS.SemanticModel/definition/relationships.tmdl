@@ -1,0 +1,236 @@
+relationship 1b556e74-c3a3-4746-9973-4d9a483081af
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.START_DATE
+	toColumn: LocalDateTable_4ae3db2d-bcf3-4156-acc0-3a81c0d43042.Date
+
+relationship b032f181-6ddc-405b-8d69-b57af93e195f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.END_DATE
+	toColumn: LocalDateTable_5a81fe5b-e3c6-4be9-8c21-7f7cef882b33.Date
+
+relationship b1b1cdd1-7631-4cf6-9482-be077b714ed0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.RENEWAL_START_DATE
+	toColumn: LocalDateTable_b1e13d14-afb7-4a4b-8e70-e3c582ef5f1e.Date
+
+relationship e9b12f5f-ee66-4797-847c-f6f69a69bf85
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.MAX_PARENT_END_DATE
+	toColumn: LocalDateTable_9b0558a6-cf65-4006-b13c-87c70dd25a9f.Date
+
+relationship a24ac771-cea9-4a64-9bc0-5f6420ecc6db
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.ARR_ACTIVATION_DATE
+	toColumn: LocalDateTable_6a35a88a-6809-4de2-b67f-d1ff0b33f75d.Date
+
+relationship 23c3f9a8-b3d5-48de-b77b-7636676461f7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.ARR_DEACTIVATION_DATE
+	toColumn: LocalDateTable_215844df-3805-4fa0-bc36-effdf4ec6077.Date
+
+relationship 3eabef92-9d33-484c-80a0-b576f19f6b21
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_ARR.LOADDATE
+	toColumn: LocalDateTable_51f0912c-54a1-4fd4-8c51-984ce24f7a9b.Date
+
+relationship 81664631-21dd-4cf3-938b-19e4fdbb84cb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.MON_FIRSTDAY
+	toColumn: LocalDateTable_391da68d-11d0-4c70-aa29-786c940b78f5.Date
+
+relationship de65978b-ca5f-4910-a791-0f442359f944
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_FIRSTDAY
+	toColumn: LocalDateTable_682ced8c-5a13-4309-8a85-7d1a5bd4d207.Date
+
+relationship 1f72867e-7de5-4988-83e7-22ec24c0ec54
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_FIRSTDAY
+	toColumn: LocalDateTable_9e22b6a2-8eda-41a1-9342-3300b0cfbafe.Date
+
+relationship 213f4a5b-5d30-45f5-beec-4445296e1901
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.MON_LASTDAY
+	toColumn: LocalDateTable_cd326e06-3efb-4ca5-ac27-33f91be32db5.Date
+
+relationship 0164c47f-4b78-4607-b37a-24064a30b0dc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_LASTDAY
+	toColumn: LocalDateTable_5577ab9d-5799-435d-a97e-bf4d5895185a.Date
+
+relationship 32eeae41-6ba0-46f7-ab42-fae254bdd4d1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_LASTDAY
+	toColumn: LocalDateTable_827bfa88-5763-4219-95ff-c1d021dfd4ce.Date
+
+relationship 7277aad8-f5f0-4b18-9ae6-4e7035db7532
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.FISCALYEAR_STARTDATE
+	toColumn: LocalDateTable_6d05943e-7d48-4696-b7d6-3238e1bf1ee9.Date
+
+relationship 8c53ce88-c78a-4afd-972b-ec8d1bdd75cd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_FISCALYEAR_STARTDATE
+	toColumn: LocalDateTable_99b070b0-9b77-413d-8f28-1cf7cb54159f.Date
+
+relationship 220fad03-6ca9-4455-8a49-cd86f45e8368
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_FISCALYEAR_STARTDATE
+	toColumn: LocalDateTable_fb510767-dce3-4747-bb62-3442c91ef271.Date
+
+relationship 3c6d3582-353a-441a-bba7-f9962e6ac2d6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.FISCALYEAR_ENDDATE
+	toColumn: LocalDateTable_0aa02b41-fd2b-462f-9c10-35f846b9b660.Date
+
+relationship 9c8e07ce-308b-44d4-ba40-71a45daca079
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_FISCALYEAR_ENDDATE
+	toColumn: LocalDateTable_acbf0e3b-644f-4634-8e26-70a33dfabf8d.Date
+
+relationship e23360d4-0590-42e0-ac71-419c3baf181f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_FISCALYEAR_ENDDATE
+	toColumn: LocalDateTable_4a310566-539a-4602-bd29-fefa838a4a8b.Date
+
+relationship 3b7eeaba-4163-4b44-973d-9f256c4f5f67
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.SCHOOLYEAR_STARTDATE
+	toColumn: LocalDateTable_266c7dbc-e20e-49b5-a7a7-6a5707e96d61.Date
+
+relationship 4dc4188c-5acf-4351-a3fe-f4632daae5c6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_SCHOOLYEAR_STARTDATE
+	toColumn: LocalDateTable_3a688baf-c9cb-42a1-9f6d-ceadee4dd838.Date
+
+relationship 7e421cae-31ab-4761-87cd-5271b37640eb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_SCHOOLYEAR_STARTDATE
+	toColumn: LocalDateTable_c6b9d96f-749a-447c-92cc-a0accf50b81f.Date
+
+relationship 49ea8cad-e4d7-4ca8-88c4-1706a206d2a4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.SCHOOLYEAR_ENDDATE
+	toColumn: LocalDateTable_4e9e2389-10ec-4ad5-8a42-867da7ba044e.Date
+
+relationship acd86310-c2bc-443c-a87c-eb215dfa6b00
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_MON_SCHOOLYEAR_ENDDATE
+	toColumn: LocalDateTable_3b635d59-e660-4aca-8a8f-f7289ddaf219.Date
+
+relationship 9469db9a-d128-4199-b5a7-b78abc58fdbf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_MON_SCHOOLYEAR_ENDDATE
+	toColumn: LocalDateTable_78521199-3cab-4ad1-8c63-dbe1d28e85d2.Date
+
+relationship a91bc696-0bc4-4aa8-8359-338ef1486e7c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_FISCALYEAR_STARTDATE
+	toColumn: LocalDateTable_8313123a-0a28-4bb9-b268-557101e4ff8c.Date
+
+relationship 4cff1f36-1309-4817-9b99-d758796859e6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_FISCALYEAR_STARTDATE
+	toColumn: LocalDateTable_6e4f1c80-2a02-4ebc-9cc7-4b170fdaf63d.Date
+
+relationship a636b6c2-9f0d-4311-858e-19791c7e3f99
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_FISCALYEAR_ENDDATE
+	toColumn: LocalDateTable_ba95a832-c368-445c-b57f-dfce42ab7ea2.Date
+
+relationship 6d319150-fe29-4b18-a436-ee06f45e74ab
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_FISCALYEAR_ENDDATE
+	toColumn: LocalDateTable_78063ebe-d2dd-48a7-8142-2c20cd6575b4.Date
+
+relationship 0fe39d31-f31f-4e13-9cdd-29a5c52fec35
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_SCHOOLYEAR_STARTDATE
+	toColumn: LocalDateTable_ab1a8523-0f6c-460e-ad0e-c835b25959cc.Date
+
+relationship 6e50dc2d-2cfe-4f08-bf89-22880784bece
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_SCHOOLYEAR_STARTDATE
+	toColumn: LocalDateTable_332f0824-5525-4cf0-b7ae-b1e2e7b8d26a.Date
+
+relationship b3e3aaa4-7921-4b62-8255-bcb145a2a569
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.PREV_SCHOOLYEAR_ENDDATE
+	toColumn: LocalDateTable_60ca9937-4755-4366-b396-2136fe47d11f.Date
+
+relationship 48c3cb4d-439a-448e-9f5a-36296b8fa543
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_MONTH.NEXT_SCHOOLYEAR_ENDDATE
+	toColumn: LocalDateTable_0e073364-8659-415c-8523-3291cfdf5848.Date
+
+relationship AutoDetected_e05bb11c-9441-4da6-90e1-997ea49cf106
+	fromColumn: FACT_ARR.ACCOUNT_ID
+	toColumn: DIM_ACCOUNT.ACCOUNT_ID
+
+relationship f2d4c3b0-704f-cbb9-3680-fa2dc58dbd7e
+	fromColumn: FACT_USAGE_SNAPSHOTS.ORGANIZATION_SCHOOL_ID
+	toColumn: DIM_ACCOUNT.ACCOUNT_ID
+
+relationship 71f31072-d5d0-30fe-83d3-ba1583405044
+	isActive: false
+	fromColumn: FACT_USAGE_SNAPSHOTS.ORGANIZATION_DISTRICT_ID
+	toColumn: DIM_ACCOUNT.ACCOUNT_ID
+
+relationship 25ee3016-28b0-645a-21ef-4f143953fcf4
+	fromColumn: FACT_ARR.MON_LASTDAY
+	toColumn: DIM_MONTH.MON_LASTDAY
+
+relationship 667bf786-fad2-444f-a919-d06027fcb1df
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_BOOKING.LOADDATE
+	toColumn: LocalDateTable_151390f1-0962-481d-a636-c4f19bcb99a6.Date
+
+relationship AutoDetected_2603c055-294f-4289-bae4-780148efa330
+	fromColumn: FACT_BOOKING.ACCOUNT_ID
+	toColumn: DIM_ACCOUNT.ACCOUNT_ID
+
+relationship d2d32d0a-4fd6-7498-f955-63d246f834e3
+	fromColumn: FACT_BOOKING.MON_LASTDAY
+	toColumn: DIM_MONTH.MON_LASTDAY
+
+relationship ed8f4ebd-8e23-4898-9819-b9a0f3b11f4d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FACT_USAGE_SNAPSHOTS.LOADDATE
+	toColumn: LocalDateTable_a79c63e2-88e1-400b-bbf4-fd7c62597351.Date
+
+relationship dd32f1db-50c6-11f5-471c-a884a32299b6
+	fromColumn: FACT_USAGE_SNAPSHOTS.MON_LASTDAY
+	toColumn: DIM_MONTH.MON_LASTDAY
+
+relationship 019c575b-7b0c-381a-94b3-b3037a01c33c
+	fromColumn: FACT_LICENSE_MONTHLY.MON_LASTDAY
+	toColumn: DIM_MONTH.MON_LASTDAY
+
+relationship 3cbdb58a-014e-7fc1-812a-e89768fc16dc
+	fromColumn: FACT_LICENSE_MONTHLY.organization_district_id
+	toColumn: DIM_ACCOUNT.ACCOUNT_ID
+
+relationship 99313403-46fb-4fe1-b1bb-c8837dd4e7da
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ARR_ISSUE.LOADDATE
+	toColumn: LocalDateTable_f628893b-6619-47f3-8eb6-dd346e0ba6ca.Date
+
+relationship de46fe6e-320c-e3de-5d11-b8b6694790a0
+	toCardinality: many
+	fromColumn: FACT_ARR.OPPORTUNITY_MONTH_KEY
+	toColumn: DIM_ARR_AUDIT.OPPORTUNITY_MONTH_KEY
+
+relationship 843c5778-29c6-4383-a770-461e5ad635cb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DIM_ARR_AUDIT.LOADDATE
+	toColumn: LocalDateTable_8a658f90-c50f-4588-8a4b-fbf269fdec1a.Date
+
+relationship AutoDetected_60c5fda6-d5a0-4b9f-b6c5-188853911a60
+	fromColumn: DIM_ARR_AUDIT.ISSUE_ID
+	toColumn: DIM_ARR_ISSUE.ISSUE_ID
+
+relationship dbf17a93-2688-4266-a5c0-4449151b9bd1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RPT_ROLLING_MONTH_AXIS.MON_LASTDAY
+	toColumn: LocalDateTable_06871b8f-53c6-4350-8deb-52be608edaad.Date
+

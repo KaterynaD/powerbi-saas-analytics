@@ -1,0 +1,57 @@
+/// Report field parameter switching among selected ARR, Monthly Bookings and YTD Bookings for
+/// geographic business-performance visuals. Parameter fields and ordinal are report metadata.
+table RPT_GEOGRAPHIC_FINANCE_METRIC
+	lineageTag: 24a2d980-5cdf-4762-8ae9-b5b954bf8564
+
+	/// Display name of the selected financial metric in the field parameter.
+	column 'Geographic Finance Metric'
+		displayFolder: Presentation\Parameters
+		lineageTag: 90df224f-ac3a-4f83-af72-a7528b053274
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Geographic Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Geographic Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Hidden NAMEOF field references used to resolve the field parameter.
+	column 'Geographic Metric Fields'
+		isHidden
+		displayFolder: Hidden
+		lineageTag: e0c51076-98fd-4b31-b3b2-85a46e32c1a4
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Geographic Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Hidden ordinal that establishes the field parameter sort order.
+	column 'Geographic Metric Order'
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 690d09a7-32b2-437d-ae97-8d614d0b900f
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RPT_GEOGRAPHIC_FINANCE_METRIC = calculated
+		mode: import
+		source =
+				{
+				    ("ARR", NAMEOF(RPT_ARR_TYPE_SELECTOR[Selected ARR]), 0),
+				    ("Monthly Bookings", NAMEOF('FACT_BOOKING'[Monthly Bookings]), 1),
+				    ("YTD Bookings", NAMEOF('FACT_BOOKING'[YTD Bookings]), 2)
+				}
+
+	annotation PBI_Id = ec4dd338422843389acf421adff83f1a
+

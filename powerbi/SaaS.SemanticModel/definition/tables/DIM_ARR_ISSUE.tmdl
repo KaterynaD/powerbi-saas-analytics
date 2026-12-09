@@ -1,0 +1,97 @@
+/// ARR audit issue reference dimension containing issue identifiers, labels and categories. Includes an explicit No Issues / Clean row with ID -1.
+table DIM_ARR_ISSUE
+	lineageTag: 20100f75-41d2-4af6-8a67-b2287b414472
+
+	/// Identifier of an ARR audit issue; -1 represents No Issues.
+	column ISSUE_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 981d3535-7015-43ad-8b19-aa1d663b5424
+		summarizeBy: none
+		sourceColumn: ISSUE_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Human-readable ARR audit issue label.
+	column ISSUE
+		dataType: string
+		lineageTag: 24f7ee0a-371b-4597-b00b-93f9f9af2f39
+		summarizeBy: none
+		sourceColumn: ISSUE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Higher-level category of the ARR audit issue, including Clean for No Issues.
+	column CATEGORY
+		dataType: string
+		lineageTag: 19abfe85-db9e-4c67-a676-26c69b16ef37
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source load timestamp for the issue definition.
+	column LOADDATE
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		displayFolder: Hidden
+		lineageTag: 8148a055-3a48-493e-ab37-d19307f06bca
+		summarizeBy: none
+		sourceColumn: LOADDATE
+
+		variation Variation
+			isDefault
+			relationship: 99313403-46fb-4fe1-b1bb-c8837dd4e7da
+			defaultHierarchy: LocalDateTable_f628893b-6619-47f3-8eb6-dd346e0ba6ca.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Drill path from ARR audit issue category to individual issue label.
+	hierarchy 'ARR Issues Categories'
+		lineageTag: e5ecccdf-dd5d-4fa1-b4d3-2eecb35279e0
+
+		level CATEGORY
+			lineageTag: d33c290b-67fa-4ec8-91e6-4a54a47f33aa
+			column: CATEGORY
+
+		level ISSUE
+			lineageTag: c6c1c811-28ac-4910-a4b6-8f5725cf578b
+			column: ISSUE
+
+	partition DIM_ARR_ISSUE = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents("C:\Kate\Projects\PowerBI\Data\DIM_ARR_ISSUE.csv"),
+				        [Delimiter = ",", Columns = 4, QuoteStyle = QuoteStyle.None]
+				    ),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed column type" = Table.TransformColumnTypes(
+				        #"Promoted headers",
+				        {{"issue_id", type text}, {"issue", type text}, {"category", type text}, {"loaddate", type datetime}}
+				    ),
+				    Renamed = Table.RenameColumns(
+				        #"Changed column type",
+				        {{"category", "CATEGORY"}, {"issue", "ISSUE"}, {"issue_id", "ISSUE_ID"}, {"loaddate", "LOADDATE"}}
+				    ),
+				    #"Added No Issues" = Table.InsertRows(
+				        Renamed,
+				        Table.RowCount(Renamed),
+				        {
+				            [ISSUE_ID = "-1", ISSUE = "No Issues", CATEGORY = "Clean", LOADDATE = null]
+				        }
+				    )
+				in
+				    #"Added No Issues"
+
+	annotation PBI_ResultType = Table
+

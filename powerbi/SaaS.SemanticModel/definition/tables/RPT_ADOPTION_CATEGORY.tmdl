@@ -1,0 +1,44 @@
+/// Disconnected two-category report table for reached and unreached estimated licensed capacity; drives
+/// the adoption donut chart.
+table RPT_ADOPTION_CATEGORY
+	lineageTag: 10669fb1-10f4-45bf-af10-e397e0b93651
+
+	/// Donut-chart bridge selecting Used License Capacity for Reached or Unused License Capacity for
+	/// Unreached, or their sum without a single selection. Uses the capped capacity split, not the uncapped
+	/// utilization ratio.
+	measure 'Adoption Capacity' =
+			
+			SWITCH(
+			    SELECTEDVALUE(RPT_ADOPTION_CATEGORY[Category]),
+			    "Reached", [Used License Capacity],
+			    "Unreached", [Unused License Capacity],
+			    [Used License Capacity] + [Unused License Capacity]
+			)
+		formatString: 0
+		displayFolder: Presentation\Visual Helpers
+		lineageTag: 8afa6d88-3c1e-4c58-8c3c-7c186b12b264
+
+	/// Reached or Unreached display bucket used by the capacity donut.
+	column Category
+		displayFolder: Presentation\Chart Axis
+		lineageTag: 6c268b7b-9b1b-4a7f-b55b-fbb0bd97a84b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RPT_ADOPTION_CATEGORY = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Category", STRING,
+				    {
+				        {"Reached"},
+				        {"Unreached"}
+				    }
+				)
+
+	annotation PBI_Id = 8fdffc5dbae94bf4bfa61f9a10bf6220
+

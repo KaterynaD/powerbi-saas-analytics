@@ -1,0 +1,176 @@
+/// Estimated district-level student license capacity by month end. The query keeps valid date-enforced
+/// orders overlapping each month, sums student counts for each district/month/SKU, then takes the
+/// maximum across SKUs to avoid counting overlapping capacities repeatedly. Coverage currently June
+/// 2025 through September 2026. Capacity is not a count of individual entitlements or active students;
+/// do not sum across months.
+table FACT_LICENSE_MONTHLY
+	lineageTag: ff6e7f85-f38d-4476-88aa-ac848e07ec86
+
+	/// District organization key for the monthly capacity snapshot; related to DIM_ACCOUNT[ACCOUNT_ID].
+	column organization_district_id
+		dataType: string
+		lineageTag: 4f702789-a706-4a5a-85a8-e81a5f1e09fb
+		summarizeBy: none
+		sourceColumn: organization_district_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Month end for the capacity estimate; related to DIM_MONTH[MON_LASTDAY].
+	column MON_LASTDAY
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 62f8aa41-b65c-434d-94b8-59d637ea1b3c
+		summarizeBy: none
+		sourceColumn: MON_LASTDAY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Estimated licensed student capacity for one district/month, calculated as the maximum across
+	/// SKU-level summed valid order student counts. Not unique individuals, not enforced seats, and not
+	/// additive over time.
+	column LICENSED_STUDENTS
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f5e6cc8-a31a-4355-a367-ac5a76097bf8
+		summarizeBy: sum
+		sourceColumn: LICENSED_STUDENTS
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_LICENSE_MONTHLY = m
+		mode: import
+		source =
+				let
+				    // Configuration
+				    MinMonth = #date(2025, 6, 1),
+				    MaxMonth = #date(2026, 9, 1),
+				
+				    Source = FACT_LICENSE_ORDER,
+				
+				    // Filter valid licenses
+				    Filtered = Table.SelectRows(
+				        Source,
+				        each Text.Upper(Text.Trim([enforcedaterestrictions])) = "Y"
+				            and Text.Upper(Text.Trim([valid])) = "Y"
+				    ),
+				
+				    // Select required columns
+				    SelectedColumns = Table.SelectColumns(
+				        Filtered,
+				        {
+				            "organization_district_id",
+				            "sku_id",
+				            "startdate",
+				            "expirationdate",
+				            "studentcount"
+				        }
+				    ),
+				
+				    // Set data types
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"organization_district_id", type text},
+				            {"sku_id", type text},
+				            {"startdate", type datetime},
+				            {"expirationdate", type datetime},
+				            {"studentcount", Int64.Type}
+				        }
+				    ),
+				
+				    // Filter licenses overlapping the reporting period
+				    FilteredDates = Table.SelectRows(
+				        ChangedTypes,
+				        each [expirationdate] >= DateTime.From(MinMonth)
+				            and [startdate] < DateTime.From(
+				                Date.AddMonths(MaxMonth, 1)
+				            )
+				    ),
+				
+				    // Generate months within the reporting period
+				    AddMonths = Table.AddColumn(
+				        FilteredDates,
+				        "MON_LASTDAY",
+				        each
+				            let
+				                StartMonth = List.Max({
+				                    MinMonth,
+				                    Date.StartOfMonth(Date.From([startdate]))
+				                }),
+				
+				                EndMonth = List.Min({
+				                    MaxMonth,
+				                    Date.StartOfMonth(Date.From([expirationdate]))
+				                })
+				            in
+				                List.Generate(
+				                    () => StartMonth,
+				                    each _ <= EndMonth,
+				                    each Date.AddMonths(_, 1),
+				                    each Date.EndOfMonth(_)
+				                ),
+				        type list
+				    ),
+				
+				    // Expand orders into monthly records
+				    ExpandedMonths = Table.ExpandListColumn(
+				        AddMonths,
+				        "MON_LASTDAY"
+				    ),
+				
+				    // Set month data type
+				    SetMonthType = Table.TransformColumnTypes(
+				        ExpandedMonths,
+				        {{"MON_LASTDAY", type date}}
+				    ),
+				
+				    // Remove columns no longer needed
+				    MonthlyRecords = Table.SelectColumns(
+				        SetMonthType,
+				        {
+				            "organization_district_id",
+				            "sku_id",
+				            "MON_LASTDAY",
+				            "studentcount"
+				        }
+				    ),
+				
+				    // SUM studentcount by district, month and SKU
+				    GroupBySKU = Table.Group(
+				        MonthlyRecords,
+				        {
+				            "organization_district_id",
+				            "MON_LASTDAY",
+				            "sku_id"
+				        },
+				        {
+				            {
+				                "SKU_STUDENT_COUNT",
+				                each List.Sum([studentcount]),
+				                Int64.Type
+				            }
+				        }
+				    ),
+				
+				    // MAX studentcount across SKUs
+				    GroupByDistrict = Table.Group(
+				        GroupBySKU,
+				        {
+				            "organization_district_id",
+				            "MON_LASTDAY"
+				        },
+				        {
+				            {
+				                "LICENSED_STUDENTS",
+				                each List.Max([SKU_STUDENT_COUNT]),
+				                Int64.Type
+				            }
+				        }
+				    )
+				in
+				    GroupByDistrict
+
+	annotation PBI_ResultType = Table
+

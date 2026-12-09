@@ -1,0 +1,892 @@
+/// Monthly annual recurring revenue snapshots and movements by opportunity, account and ARR scenario. Use scenario-specific measures; do not sum alternative scenarios or month-end balances across time.
+table FACT_ARR
+	lineageTag: f33f2d18-291d-4540-8e8c-369ab2359cd3
+
+	/// Internal base annual recurring revenue calculation: sums ARR_AMOUNT for RECORD_TYPE = ARR at the
+	/// latest selected month end. It does not enforce a scenario; use Preliminary ARR, Backdated ARR or
+	/// True ARR to avoid combining alternative estimates.
+	measure ARR =
+			
+			VAR LastMonth = MAX(DIM_MONTH[MON_LASTDAY])
+			RETURN
+			    CALCULATE(
+			        SUM(FACT_ARR[ARR_AMOUNT]),
+			        FACT_ARR[RECORD_TYPE] = "ARR",
+			        DIM_MONTH[MON_LASTDAY] = LastMonth
+			    )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Calculation Helpers\Revenue
+		lineageTag: 4b0be8fb-57d4-42b0-968d-85154ee095b4
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Preliminary annual recurring revenue snapshot including source-defined preliminary
+	/// eligibility/forecast adjustments. Filters the source ARR_TYPE to Preliminary and returns the last
+	/// selected month end. Semi-additive: do not sum across months or combine ARR scenarios. Upstream
+	/// scenario eligibility is not recalculated in DAX.
+	measure 'Preliminary ARR' =
+			
+			CALCULATE(
+			    [ARR],
+			    FACT_ARR[ARR_TYPE] = "Preliminary"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\Preliminary
+		lineageTag: e7e6b900-5da3-488c-8fd2-66bb1cc26b99
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Historical annual recurring revenue snapshot restated using source-defined backdating rules. Filters
+	/// the source ARR_TYPE to Backdated and returns the last selected month end. Semi-additive: do not sum
+	/// across months or combine ARR scenarios. Upstream scenario eligibility is not recalculated in DAX.
+	measure 'Backdated ARR' =
+			
+			CALCULATE(
+			    [ARR],
+			    FACT_ARR[ARR_TYPE] = "Backdated"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\Backdated
+		lineageTag: dfb87640-dc09-4f4b-90de-46f6179dec56
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Annual recurring revenue snapshot under the source-defined True scenario. Filters the source
+	/// ARR_TYPE to True and returns the last selected month end. Semi-additive: do not sum across months or
+	/// combine ARR scenarios. Upstream scenario eligibility is not recalculated in DAX.
+	measure 'True ARR' =
+			
+			CALCULATE(
+			    [ARR],
+			    FACT_ARR[ARR_TYPE] = "True"
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\True
+		lineageTag: 886f7aad-f4a3-46a6-8145-ca119034893f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Preliminary ARR at the corresponding month-end period one year earlier, via Time Comparison = PY. Do
+	/// not add across months or ARR scenarios.
+	measure 'Preliminary ARR PY' =
+			
+			CALCULATE([Preliminary ARR], 'Time Comparison'[Period] = "PY")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\Preliminary\Prior Year
+		lineageTag: 581b2cfc-37af-4ea1-b30d-c286b2435d83
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Backdated ARR at the corresponding month-end period one year earlier, via Time Comparison = PY. Do
+	/// not add across months or ARR scenarios.
+	measure 'Backdated ARR PY' =
+			
+			CALCULATE([Backdated ARR], 'Time Comparison'[Period] = "PY")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\Backdated\Prior Year
+		lineageTag: b08f2c04-1e2a-4ef7-b453-2edc1b0eaae1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Distinct nonblank conformed CUSTOMER_NAME values for accounts with positive Preliminary ARR at the
+	/// latest selected month end. Counts customer names, not opportunities, account IDs or license orders;
+	/// non-additive across time and customer groupings.
+	measure 'Preliminary Customers' =
+			
+			VAR ActiveAccounts =
+			    FILTER(
+			        VALUES(DIM_ACCOUNT[ACCOUNT_ID]),
+			        CALCULATE([Preliminary ARR]) > 0
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNTNOBLANK(DIM_ACCOUNT[CUSTOMER_NAME]),
+			        KEEPFILTERS(ActiveAccounts)
+			    )
+		formatString: 0
+		displayFolder: Business Metrics\Customers\Preliminary
+		lineageTag: 08fa0c93-09bb-42a3-8f48-fbd8c0a858d9
+
+	/// Distinct nonblank conformed CUSTOMER_NAME values for accounts with positive Backdated ARR at the
+	/// latest selected month end. Counts customer names, not opportunities, account IDs or license orders;
+	/// non-additive across time and customer groupings.
+	measure 'Backdated Customers' =
+			
+			VAR ActiveAccounts =
+			    FILTER(
+			        VALUES(DIM_ACCOUNT[ACCOUNT_ID]),
+			        CALCULATE([Backdated ARR]) > 0
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNTNOBLANK(DIM_ACCOUNT[CUSTOMER_NAME]),
+			        KEEPFILTERS(ActiveAccounts)
+			    )
+		formatString: 0
+		displayFolder: Business Metrics\Customers\Backdated
+		lineageTag: 988488b9-431d-4a3f-9184-29f92ca20bfd
+
+	/// Preliminary Customers evaluated for the corresponding selected month end one year earlier using Time
+	/// Comparison = PY. Distinct customer names with positive scenario ARR; not additive.
+	measure 'Preliminary Customers PY' =
+			
+			CALCULATE(
+			    [Preliminary Customers],
+			    'Time Comparison'[Period] = "PY"
+			)
+		formatString: 0
+		displayFolder: Business Metrics\Customers\Preliminary\Prior Year
+		lineageTag: a756cf91-4f4e-4bd3-a3c3-6a6e0e530cbe
+
+	/// Formatted MM/dd/yyyy maximum ARR LOADDATE in the current filter context, intended for a report
+	/// freshness label. Returns text, not a timestamp or refresh SLA.
+	measure 'Last ARR Data Update' =
+			
+			FORMAT(MAX(FACT_ARR[LOADDATE]), "MM/dd/yyyy")
+		displayFolder: Presentation\Data Freshness
+		lineageTag: e3645acb-1f87-4c15-8748-825118034de5
+
+	/// True ARR at the corresponding month-end period one year earlier, via Time Comparison = PY. Do not
+	/// add across months or ARR scenarios.
+	measure 'True ARR PY' =
+			
+			CALCULATE([True ARR], 'Time Comparison'[Period] = "PY")
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\True\Prior Year
+		lineageTag: 36b45f98-120c-4478-af01-a46fa7d98e28
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Backdated Customers evaluated for the corresponding selected month end one year earlier using Time
+	/// Comparison = PY. Distinct customer names with positive scenario ARR; not additive.
+	measure 'Backdated Customers PY' =
+			
+			CALCULATE(
+			    [Backdated Customers],
+			    'Time Comparison'[Period] = "PY"
+			)
+		formatString: 0
+		displayFolder: Business Metrics\Customers\Backdated\Prior Year
+		lineageTag: 1acf6f2d-fe80-4745-a80d-b2785ad84f01
+
+	/// Distinct nonblank conformed CUSTOMER_NAME values for accounts with positive True ARR at the latest
+	/// selected month end. Counts customer names, not opportunities, account IDs or license orders;
+	/// non-additive across time and customer groupings.
+	measure 'True Customers' =
+			
+			VAR ActiveAccounts =
+			    FILTER(
+			        VALUES(DIM_ACCOUNT[ACCOUNT_ID]),
+			        CALCULATE([True ARR]) > 0
+			    )
+			RETURN
+			    CALCULATE(
+			        DISTINCTCOUNTNOBLANK(DIM_ACCOUNT[CUSTOMER_NAME]),
+			        KEEPFILTERS(ActiveAccounts)
+			    )
+		formatString: 0
+		displayFolder: Business Metrics\Customers\True
+		lineageTag: e54c1be4-7294-403d-b338-c660e6063c58
+
+	/// True Customers evaluated for the corresponding selected month end one year earlier using Time
+	/// Comparison = PY. Distinct customer names with positive scenario ARR; not additive.
+	measure 'True Customers PY' =
+			
+			CALCULATE(
+			    [True Customers],
+			    'Time Comparison'[Period] = "PY"
+			)
+		formatString: 0
+		displayFolder: Business Metrics\Customers\True\Prior Year
+		lineageTag: c1e15469-2865-496f-b19f-ee35b1c02014
+
+	/// Rolling 12-month net dollar retention calculated as ARR at the end of the month 12 months prior, adjusted by signed ARR reductions and upsells over the subsequent 12 months, divided by the opening ARR balance. Excludes new business and ordinary renewals. Applicable only to Preliminary and Backdated ARR. True ARR is not supported due to differences in ARR recognition timing. Requires a single reporting month and sufficient historical data.
+	measure 'Net Dollar Retention' =
+			
+			VAR SelectedType =
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    )
+			
+			VAR AllMonths =
+			    CALCULATETABLE(
+			        VALUES(DIM_MONTH[MON_LASTDAY]),
+			        REMOVEFILTERS(DIM_MONTH)
+			    )
+			
+			VAR OpeningMonth =
+			    OFFSET(
+			        -12,
+			        AllMonths,
+			        ORDERBY(DIM_MONTH[MON_LASTDAY], ASC)
+			    )
+			
+			VAR Rolling12Months =
+			    WINDOW(
+			        -11, REL,
+			          0, REL,
+			        AllMonths,
+			        ORDERBY(DIM_MONTH[MON_LASTDAY], ASC)
+			    )
+			
+			VAR OpeningARR =
+			    CALCULATE(
+			        [ARR],
+			        REMOVEFILTERS(DIM_MONTH),
+			        OpeningMonth,
+			        FACT_ARR[ARR_TYPE] = SelectedType
+			    )
+			
+			VAR ReducedARR =
+			    CALCULATE(
+			        [ARR Monthly Reduced],
+			        REMOVEFILTERS(DIM_MONTH),
+			        Rolling12Months,
+			        FACT_ARR[ARR_TYPE] = SelectedType
+			    )
+			
+			VAR UpsellARR =
+			    CALCULATE(
+			        [ARR Monthly Upsell],
+			        REMOVEFILTERS(DIM_MONTH),
+			        Rolling12Months,
+			        FACT_ARR[ARR_TYPE] = SelectedType
+			    )
+			
+			RETURN
+			    IF(
+			        SelectedType IN { "Preliminary", "Backdated" }
+			            && HASONEVALUE(DIM_MONTH[MON_LASTDAY])
+			            && COUNTROWS(OpeningMonth) = 1
+			            && COUNTROWS(Rolling12Months) = 12,
+			        DIVIDE(
+			            OpeningARR + ReducedARR + UpsellARR,
+			            OpeningARR
+			        ),
+			        BLANK()
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\Retention
+		lineageTag: 99eb0d21-2a15-487f-8d44-7ea59110cd73
+
+	/// Signed ARR reductions: sums ARR-MonthlyReduced records and negative ARR-MonthlyAdded adjustments. Used in retention; evaluate within a single ARR scenario.
+	measure 'ARR Monthly Reduced' =
+			
+			CALCULATE(
+			    SUM(FACT_ARR[ARR_AMOUNT]),
+			    FACT_ARR[RECORD_TYPE] = "ARR-MonthlyReduced"
+			        ||
+			        (
+			            FACT_ARR[RECORD_TYPE] = "ARR-MonthlyAdded"
+			            && FACT_ARR[ARR_AMOUNT] < 0
+			        )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Business Metrics\Revenue\Movements
+		lineageTag: c946852d-1fb6-435f-9607-1c0dbb37a148
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Positive monthly ARR movement attributable to upsells and price increases. Excludes new business, ordinary renewals and negative ARR adjustments. Additive across reporting months within a single ARR type.
+	measure 'ARR Monthly Upsell' =
+			
+			CALCULATE(
+			    SUM(FACT_ARR[ARR_AMOUNT]),
+			    FACT_ARR[RECORD_TYPE] = "ARR-MonthlyAdded",
+			    FACT_ARR[Class] IN {
+			        "Upsell",
+			        "Price Increase"
+			    },
+			    FACT_ARR[ARR_AMOUNT] > 0
+			)
+		displayFolder: Business Metrics\Revenue\Movements
+		lineageTag: 7d458820-0673-49b6-83e0-d017b52fc430
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Net Dollar Retention for the corresponding reporting month in the previous calendar year. Uses the same rolling 12-month calculation methodology and ARR type restrictions as Net Dollar Retention.
+	measure 'Net Dollar Retention PY' =
+			
+			CALCULATE(
+			    [Net Dollar Retention],
+			    'Time Comparison'[Period] = "PY"
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\Retention\Prior Year
+		lineageTag: f764c7e0-e8b2-46cc-8e06-6d5995d66689
+
+	/// Rolling 12-month gross dollar retention calculated as opening ARR adjusted by signed ARR reductions, including downsells, cancellations and expirations, divided by opening ARR. Excludes expansion from upsells and price increases. Applicable only to Preliminary and Backdated ARR.
+	measure 'Gross Dollar Retention' =
+			
+			VAR SelectedType =
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    )
+			
+			VAR AllMonths =
+			    CALCULATETABLE(
+			        VALUES(DIM_MONTH[MON_LASTDAY]),
+			        REMOVEFILTERS(DIM_MONTH)
+			    )
+			
+			VAR OpeningMonth =
+			    OFFSET(
+			        -12,
+			        AllMonths,
+			        ORDERBY(DIM_MONTH[MON_LASTDAY], ASC)
+			    )
+			
+			VAR Rolling12Months =
+			    WINDOW(
+			        -11, REL,
+			          0, REL,
+			        AllMonths,
+			        ORDERBY(DIM_MONTH[MON_LASTDAY], ASC)
+			    )
+			
+			VAR OpeningARR =
+			    CALCULATE(
+			        [ARR],
+			        REMOVEFILTERS(DIM_MONTH),
+			        OpeningMonth,
+			        FACT_ARR[ARR_TYPE] = SelectedType
+			    )
+			
+			VAR ReducedARR =
+			    CALCULATE(
+			        [ARR Monthly Reduced],
+			        REMOVEFILTERS(DIM_MONTH),
+			        Rolling12Months,
+			        FACT_ARR[ARR_TYPE] = SelectedType
+			    )
+			
+			RETURN
+			    IF(
+			        SelectedType IN { "Preliminary", "Backdated" }
+			            && HASONEVALUE(DIM_MONTH[MON_LASTDAY])
+			            && COUNTROWS(OpeningMonth) = 1
+			            && COUNTROWS(Rolling12Months) = 12,
+			        DIVIDE(
+			            OpeningARR + ReducedARR,
+			            OpeningARR
+			        ),
+			        BLANK()
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\Retention
+		lineageTag: 6a8926ca-cfad-4c19-ac28-2b9e72c20c5b
+
+	/// Gross Dollar Retention at the corresponding prior-year reporting month, using the Time Comparison calculation group and the same ARR scenario restrictions.
+	measure 'Gross Dollar Retention PY' =
+			
+			CALCULATE(
+			    [Gross Dollar Retention],
+			    'Time Comparison'[Period] = "PY"
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\Retention\Prior Year
+		lineageTag: 1cbf7dd1-242d-423c-9594-c99d0e749e6f
+
+	/// Source file name used to trace imported ARR records.
+	column 'Source.Name'
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: e90df06a-9bcd-48b3-a747-98d5bc367782
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Alternative source scenario: Preliminary, Backdated or True. Filter to exactly one scenario for
+	/// comparable annual recurring revenue; scenarios are not additive.
+	column ARR_TYPE
+		dataType: string
+		lineageTag: be48bba3-5764-4d16-83cb-4897fbe5181e
+		summarizeBy: none
+		sourceColumn: ARR_TYPE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Record category distinguishing snapshot and movement records (ARR, ARR-Starting, ARR-MonthlyAdded,
+	/// ARR-MonthlyReduced and any other source-defined categories). Never combine unlike categories.
+	column RECORD_TYPE
+		dataType: string
+		lineageTag: d7018a94-e66b-4290-a979-58aead2b7766
+		summarizeBy: none
+		sourceColumn: RECORD_TYPE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source reporting year-month key, not a numeric metric. Use DIM_MONTH for time filtering.
+	column MON_YEAR
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: f7f63911-adae-4063-8262-52b0c1ff153a
+		summarizeBy: sum
+		sourceColumn: MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Reporting month end, related to DIM_MONTH[MON_LASTDAY]. Use the shared calendar for reporting.
+	column MON_LASTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: ab108fe3-a379-48d7-a00d-0dc64f934da8
+		summarizeBy: none
+		sourceColumn: MON_LASTDAY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Fiscal year label on the source record; July through June. Prefer DIM_MONTH attributes.
+	column FISCALYEAR
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 51d48dcf-27d4-4dd8-84c7-9b40934746bb
+		summarizeBy: none
+		sourceColumn: FISCALYEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fiscal month ordinal (July = 1, June = 12). Prefer DIM_MONTH attributes.
+	column FISCALYEAR_MON
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 1844b8ac-ef3f-4ec9-9553-9c4385d4347d
+		summarizeBy: sum
+		sourceColumn: FISCALYEAR_MON
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source account ID; foreign key to DIM_ACCOUNT[ACCOUNT_ID].
+	column ACCOUNT_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: bc834999-4f70-4896-a957-0a4cc8c81357
+		summarizeBy: none
+		sourceColumn: ACCOUNT_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce opportunity identifier associated with the record.
+	column OPPORTUNITY_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: f5efff90-e4b5-494f-a08c-50c8e0805bbc
+		summarizeBy: none
+		sourceColumn: OPPORTUNITY_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce product identifier associated with the record.
+	column SFDC_PRODUCT_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 1adfc73a-3cf6-48c9-aa91-470e123dc933
+		summarizeBy: none
+		sourceColumn: SFDC_PRODUCT_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source-defined booking or ARR business-event/revenue bucket. Use Class for simplified grouping;
+	/// preserve distinctions in detailed analysis.
+	column BUCKET
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: ccef6d43-043b-4609-84d4-c01fb97b26c3
+		summarizeBy: none
+		sourceColumn: BUCKET
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source Salesforce bucket classification before the modeled business grouping.
+	column BUCKET_SFDC
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: aebd4518-d5e7-4cc9-b555-27e3bba0c6a8
+		summarizeBy: none
+		sourceColumn: BUCKET_SFDC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source total price amount associated with the record. Aggregate only through the applicable
+	/// record-type measure.
+	column TOTAL_PRICE
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: da89dd9c-e1de-421a-8962-cf7661d97bee
+		summarizeBy: sum
+		sourceColumn: TOTAL_PRICE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Total price of the parent source opportunity/order context; not an independent ARR metric.
+	column PARENT_TOTAL_PRICE
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 2fdea014-eacb-48b9-ada6-7366a72f6a28
+		summarizeBy: sum
+		sourceColumn: PARENT_TOTAL_PRICE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source recurring revenue amount at the record grain. May represent stock or signed movement
+	/// depending on RECORD_TYPE and ARR_TYPE. Use scenario-specific measures rather than directly summing
+	/// mixed records.
+	column ARR_AMOUNT
+		dataType: double
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 92f7d811-0ef1-497d-8801-161848bf613f
+		summarizeBy: sum
+		sourceColumn: ARR_AMOUNT
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Source term start date.
+	column START_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 7591b36d-5075-48e3-8ec3-8cb7cb4a02e4
+		summarizeBy: none
+		sourceColumn: START_DATE
+
+		variation Variation
+			isDefault
+			relationship: 1b556e74-c3a3-4746-9973-4d9a483081af
+			defaultHierarchy: LocalDateTable_4ae3db2d-bcf3-4156-acc0-3a81c0d43042.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source term end date.
+	column END_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 4cad2a1d-2c16-40c2-988b-e6688387f22c
+		summarizeBy: none
+		sourceColumn: END_DATE
+
+		variation Variation
+			isDefault
+			relationship: b032f181-6ddc-405b-8d69-b57af93e195f
+			defaultHierarchy: LocalDateTable_5a81fe5b-e3c6-4be9-8c21-7f7cef882b33.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source renewal term start date.
+	column RENEWAL_START_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: c47a531f-31f1-4e95-a438-a46e618092b5
+		summarizeBy: none
+		sourceColumn: RENEWAL_START_DATE
+
+		variation Variation
+			isDefault
+			relationship: b1b1cdd1-7631-4cf6-9482-be077b714ed0
+			defaultHierarchy: LocalDateTable_b1e13d14-afb7-4a4b-8e70-e3c582ef5f1e.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Maximum end date associated with the source parent grouping.
+	column MAX_PARENT_END_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: a4917203-f76f-4553-bab1-76c4f30e2177
+		summarizeBy: none
+		sourceColumn: MAX_PARENT_END_DATE
+
+		variation Variation
+			isDefault
+			relationship: e9b12f5f-ee66-4797-847c-f6f69a69bf85
+			defaultHierarchy: LocalDateTable_9b0558a6-cf65-4006-b13c-87c70dd25a9f.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source date used for ARR activation eligibility; calculation occurs upstream.
+	column ARR_ACTIVATION_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 6e9630c8-4818-44ca-baa8-771be52df15e
+		summarizeBy: none
+		sourceColumn: ARR_ACTIVATION_DATE
+
+		variation Variation
+			isDefault
+			relationship: a24ac771-cea9-4a64-9bc0-5f6420ecc6db
+			defaultHierarchy: LocalDateTable_6a35a88a-6809-4de2-b67f-d1ff0b33f75d.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source date used for ARR deactivation eligibility; calculation occurs upstream.
+	column ARR_DEACTIVATION_DATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: b7459d0e-1f75-49fe-9de9-2d59a6dbae1a
+		summarizeBy: none
+		sourceColumn: ARR_DEACTIVATION_DATE
+
+		variation Variation
+			isDefault
+			relationship: 23c3f9a8-b3d5-48de-b77b-7636676461f7
+			defaultHierarchy: LocalDateTable_215844df-3805-4fa0-bc36-effdf4ec6077.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source data load date associated with the fact record; not the Power BI refresh timestamp.
+	column LOADDATE
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		displayFolder: Hidden
+		lineageTag: e6b6845b-e09b-431e-ba76-4d9536c4a015
+		summarizeBy: none
+		sourceColumn: LOADDATE
+
+		variation Variation
+			isDefault
+			relationship: 3eabef92-9d33-484c-80a0-b576f19f6b21
+			defaultHierarchy: LocalDateTable_51f0912c-54a1-4fd4-8c51-984ce24f7a9b.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Simplified source bucket classification used by reports. Maps ARR movement buckets to readable
+	/// classes, separates placeholder price increase/downsell by sign, and keeps unmatched values.
+	column Class =
+			
+			VAR CurrentBucket = FACT_ARR[BUCKET]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			
+			        CurrentBucket IN {
+			            "Starting: ARR",
+			            "Starting: Biz Dev"
+			        }, "Starting ARR",
+			
+			        CurrentBucket IN {
+			            "New Business: ARR",
+			            "New Business: Biz Dev"
+			        }, "New Business",
+			
+			        CurrentBucket IN {
+			            "Renewal: ARR",
+			            "Renewal: Biz Dev",
+			            "Reseller ARR Renewal"
+			        }, "Renewal",
+			
+			        CurrentBucket IN {
+			            "Upsell: ARR",
+			            "Upsell: Biz Dev",
+			            "Reseller ARR Upsell"
+			        }, "Upsell",
+			
+			        CurrentBucket IN {
+			            "Placeholder for Price Increase or Downsell: ARR",
+			            "Placeholder for Price Increase or Downsell: Biz Dev"
+			        }, IF(
+			            FACT_ARR[ARR_AMOUNT] >= 0,
+			            "Price Increase",
+			            "Downsell"
+			        ),
+			
+			        CurrentBucket IN {
+			            "Cancellation: ARR",
+			            "Cancellation: Biz Dev"
+			        }, "Cancellation",
+			
+			        CurrentBucket IN {
+			            "Expired: ARR",
+			            "Expired: Biz Dev"
+			        }, "Expired",
+			
+			        CurrentBucket
+			    )
+		displayFolder: Business Attributes\Classification
+		lineageTag: 21203092-0bf3-499d-a907-8f46a8237e3f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source opportunity-month key used to associate ARR records with audit issues; not necessarily unique in either table.
+	column OPPORTUNITY_MONTH_KEY
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 2341aa72-74b0-4417-bc31-38c803947065
+		summarizeBy: none
+		sourceColumn: OPPORTUNITY_MONTH_KEY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_ARR = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\fact_arr\data_"),
+				
+				    #"Filtered Hidden Files1" = Table.SelectRows(
+				        Source, each [Attributes]?[Hidden]? <> true
+				    ),
+				
+				    #"Invoke Custom Function1" = Table.AddColumn(
+				        #"Filtered Hidden Files1",
+				        "Transform File",
+				        each #"Transform File"([Content])
+				    ),
+				
+				    #"Renamed Columns1" = Table.RenameColumns(
+				        #"Invoke Custom Function1",
+				        {"Name", "Source.Name"}
+				    ),
+				
+				    #"Removed Other Columns1" = Table.SelectColumns(
+				        #"Renamed Columns1",
+				        {"Source.Name", "Transform File"}
+				    ),
+				
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(
+				        #"Removed Other Columns1",
+				        "Transform File",
+				        Table.ColumnNames(#"Transform File"(#"Sample File"))
+				    ),
+				
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Expanded Table Column1",
+				        {
+				            {"Source.Name", type text},
+				            {"ARR_TYPE", type text},
+				            {"RECORD_TYPE", type text},
+				            {"MON_YEAR", Int64.Type},
+				            {"MON_LASTDAY", type date},
+				            {"FISCALYEAR", type text},
+				            {"FISCALYEAR_MON", Int64.Type},
+				            {"ACCOUNT_ID", type text},
+				            {"OPPORTUNITY_ID", type text},
+				            {"SFDC_PRODUCT_ID", type text},
+				            {"BUCKET", type text},
+				            {"BUCKET_SFDC", type text},
+				            {"TOTAL_PRICE", type number},
+				            {"PARENT_TOTAL_PRICE", Int64.Type},
+				            {"ARR_AMOUNT", type number},
+				            {"START_DATE", type date},
+				            {"END_DATE", type date},
+				            {"RENEWAL_START_DATE", type date},
+				            {"MAX_PARENT_END_DATE", type date},
+				            {"ARR_ACTIVATION_DATE", type date},
+				            {"ARR_DEACTIVATION_DATE", type date},
+				            {"LOADDATE", type datetimezone}
+				        }
+				    ),
+				
+				    AsOfDate = Date.From(DateTime.FixedLocalNow()),
+				
+				    #"Filter Active ARR" = Table.SelectRows(
+				        #"Changed Type",
+				        each [ARR_ACTIVATION_DATE] <> null
+				          and [ARR_DEACTIVATION_DATE] <> null
+				          and [ARR_ACTIVATION_DATE] <= AsOfDate
+				          and [ARR_DEACTIVATION_DATE] >= AsOfDate
+				    ),
+				  #"Added custom" = Table.TransformColumnTypes(Table.AddColumn(#"Filter Active ARR", "OPPORTUNITY_MONTH_KEY", each Text.From([MON_YEAR]) & "|" & Text.From([OPPORTUNITY_ID])), {{"OPPORTUNITY_MONTH_KEY", type text}})
+				
+				in
+				    #"Added custom"
+
+	annotation PBI_ResultType = Table
+

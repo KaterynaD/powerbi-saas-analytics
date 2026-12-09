@@ -1,0 +1,121 @@
+/// Disconnected whole-number report parameter (1 to 50) controlling the number of top customers or
+/// districts displayed in ranked visuals; default is 10 when no single value is selected.
+table RPT_TOP
+	lineageTag: 49609969-afaf-438c-b2f7-5f0081a62906
+
+	/// Selected integer Top N size for ranked visuals, defaulting to 10. Supported parameter values are
+	/// 1–50.
+	measure 'Top Value' = SELECTEDVALUE(RPT_TOP[Top], 10)
+		formatString: 0
+		displayFolder: Presentation\Parameters
+		lineageTag: fe0b29fd-5a20-4313-bc57-840f67eeac50
+
+	/// Returns 1 for a district in the Top N ALLSELECTED districts ranked by Selected Usage SYTD, with
+	/// district name as an ascending tie-breaker, and 0 otherwise. Visual-level inclusion flag, not a count
+	/// of districts.
+	measure 'Show Top Districts' =
+			
+			VAR N = [Top Value]
+			
+			VAR CurrentDistrict =
+			    SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[District])
+			
+			VAR TopDistricts =
+			    TOPN(
+			        N,
+			        FILTER(
+			            ALLSELECTED(FACT_USAGE_SNAPSHOTS[District]), [Selected Usage SYTD]
+			        ),
+			        [Selected Usage SYTD], DESC,
+			        FACT_USAGE_SNAPSHOTS[District], ASC
+			    )
+			
+			RETURN
+			    IF(
+			        CONTAINS(
+			            TopDistricts,
+			            FACT_USAGE_SNAPSHOTS[District],
+			            CurrentDistrict
+			        ),
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Presentation\Visual Filters
+		lineageTag: 8b897bbf-9732-4a1e-b1ab-7046b60ecbde
+
+	/// Report title concatenating the selected Top N value and Customers by ARR.
+	measure 'Top Customers Title' =
+			
+			"Top " & FORMAT([Top Value], "0")
+			    & " Customers by ARR"
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: fc2d83cc-3bb6-4f6a-8f52-a5451435a266
+
+	/// Returns 1 for customers in the Top N ALLSELECTED customers with positive Selected ARR, sorted by
+	/// selected ARR descending and customer name ascending for ties; otherwise 0. Visual-level inclusion
+	/// flag.
+	measure 'Show Top Customers' =
+			
+			VAR N = [Top Value]
+			
+			VAR CurrentCustomer =
+			    SELECTEDVALUE(DIM_ACCOUNT[CUSTOMER_NAME])
+			
+			VAR TopCustomers =
+			    TOPN(
+			        N,
+			        FILTER(
+			            ALLSELECTED(DIM_ACCOUNT[CUSTOMER_NAME]),
+			            [Selected ARR] > 0
+			        ),
+			        [Selected ARR], DESC,
+			        DIM_ACCOUNT[CUSTOMER_NAME], ASC
+			    )
+			
+			RETURN
+			    IF(
+			        CONTAINS(
+			            TopCustomers,
+			            DIM_ACCOUNT[CUSTOMER_NAME],
+			            CurrentCustomer
+			        ),
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: Presentation\Visual Filters
+		lineageTag: 4322efa1-f550-4357-b0ac-2959c05eacc7
+
+	/// Report title prefix concatenating the selected Top N value and Districts Usage by; does not itself
+	/// append the usage metric name.
+	measure 'Top Districts Title' = ```
+			
+			"Top " & FORMAT([Top Value], "0")
+			    & " Districts Usage by" 
+			```
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: da73a5dd-6cb6-42a4-88db-cf39a3f2c2bf
+
+	/// Integer parameter from 1 to 50 controlling the number of reported top-ranked entities.
+	column Top
+		formatString: 0
+		displayFolder: Presentation\Parameters
+		lineageTag: eaf53e0d-ab03-4b3c-8d1e-250c0a622c40
+		isDefaultLabel
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition RPT_TOP = calculated
+		mode: import
+		source = GENERATESERIES(1, 50, 1)
+
+	annotation PBI_Id = 1c0da10a9b0a457499340c8beed49055
+

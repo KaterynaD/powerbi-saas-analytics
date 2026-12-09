@@ -1,0 +1,219 @@
+/// Hidden source/staging table of license order detail imported from CSV. Provides license dates,
+/// validity, date-enforcement flags, SKU and nominal student counts for calculation of monthly district
+/// capacity.
+table FACT_LICENSE_ORDER
+	isHidden
+	lineageTag: f1af296b-27aa-4362-91a1-a59207c0b6cf
+
+	/// Source license order identifier.
+	column order_id
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: f862171d-d024-40cd-85a2-2fd23640e480
+		summarizeBy: none
+		sourceColumn: order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source SKU identifier used to group order capacity before taking the district-level maximum.
+	column sku_id
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: ba600628-4bc8-4594-86f2-8a5e47426e95
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// District organization identifier associated with the license order.
+	column organization_district_id
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 128fa5c6-7687-4aa5-908c-3e4280be741e
+		summarizeBy: none
+		sourceColumn: organization_district_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// License validity start datetime.
+	column startdate
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: c70d3225-4b49-4a4f-b82e-b806404f8b84
+		summarizeBy: none
+		sourceColumn: startdate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// License validity expiration datetime.
+	column expirationdate
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 8578e29f-db31-4754-9980-98e7640378cc
+		summarizeBy: none
+		sourceColumn: expirationdate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source flag for enforcement of license date restrictions; monthly capacity includes Y only.
+	column enforcedaterestrictions
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 5345a56d-242c-4cc0-a0c9-dfc1c8671f0e
+		summarizeBy: none
+		sourceColumn: enforcedaterestrictions
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source nominal school count associated with the order.
+	column schoolcount
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 3fcd6bde-d614-42dc-b0dc-0170e560ac7f
+		summarizeBy: none
+		sourceColumn: schoolcount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source nominal student capacity associated with the order; inputs to district/month/SKU sums.
+	column studentcount
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: dac03166-6ca6-416f-a17c-cb5f46ce0a31
+		summarizeBy: none
+		sourceColumn: studentcount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Associated NetSuite order identifier.
+	column netsuite_order_id
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 6294abda-50dd-4bc9-a693-0534f513dc18
+		summarizeBy: none
+		sourceColumn: netsuite_order_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source audit record creation datetime.
+	column auditcreatedate
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: df6c95e8-ebf5-4edb-8c87-fa12dff68386
+		summarizeBy: none
+		sourceColumn: auditcreatedate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source audit record last update datetime.
+	column auditupdatedate
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: fb5a14db-7b4a-485e-b7a4-e8dba443dc5b
+		summarizeBy: none
+		sourceColumn: auditupdatedate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source validity flag; monthly capacity requires Y.
+	column valid
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: e734533d-525f-4c90-aa45-90d096bdf16b
+		summarizeBy: none
+		sourceColumn: valid
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source order load date.
+	column loaddate
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 5529962f-8e4d-4e6a-8983-1760a9c099d7
+		summarizeBy: none
+		sourceColumn: loaddate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FACT_LICENSE_ORDER = m
+		mode: import
+		source =
+				let
+				    // Configuration
+				    FolderPath = "C:\Kate\Projects\PowerBI\Data\fact_license_order",
+				    FilePattern = "_part_",
+				    Delimiter = ",",
+				
+				    // Read files
+				    Source = Folder.Files(FolderPath),
+				
+				    FilteredFiles = Table.SelectRows(
+				        Source,
+				        each Text.Contains([Name], FilePattern)
+				    ),
+				
+				    // Parse each CSV file
+				    ParsedFiles = Table.AddColumn(
+				        FilteredFiles,
+				        "Data",
+				        each Table.PromoteHeaders(
+				            Csv.Document(
+				                [Content],
+				                [
+				                    Delimiter = Delimiter,
+				                    Encoding = 65001,
+				                    QuoteStyle = QuoteStyle.Csv
+				                ]
+				            ),
+				            [PromoteAllScalars = true]
+				        )
+				    ),
+				
+				    // Combine all parts
+				    Result = Table.Combine(ParsedFiles[Data])
+				in
+				    Result
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

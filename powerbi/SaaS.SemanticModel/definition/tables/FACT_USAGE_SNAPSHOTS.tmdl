@@ -1,0 +1,1083 @@
+/// Preaggregated monthly and school-year-to-date student and lesson-launch snapshots at company,
+/// country, state, district and school levels, with product and grade segmentation. Aggregate columns
+/// repeat on lower-grain rows; use explicit measures, never SUM the stored totals. Product categories
+/// can overlap; use the independently computed (All) value for total usage. SYTD uses July through
+/// June.
+table FACT_USAGE_SNAPSHOTS
+	lineageTag: 394c6a07-bf97-454e-92f9-82d5e54fe132
+
+	/// Internal resolver for the most specific geography in scope or directly filtered: School, District,
+	/// State, Country, then Company. Selects the matching preaggregated usage column, not a count or
+	/// metric.
+	measure 'Usage Geography Level' =
+			
+			SWITCH(
+			    TRUE(),
+			    ISINSCOPE(FACT_USAGE_SNAPSHOTS[School]) ||
+			        ISFILTERED(FACT_USAGE_SNAPSHOTS[School]), "School",
+			
+			    ISINSCOPE(FACT_USAGE_SNAPSHOTS[District]) ||
+			        ISFILTERED(FACT_USAGE_SNAPSHOTS[District]), "District",
+			
+			    ISINSCOPE(FACT_USAGE_SNAPSHOTS[State]) ||
+			        ISFILTERED(FACT_USAGE_SNAPSHOTS[State]), "State",
+			
+			    ISINSCOPE(FACT_USAGE_SNAPSHOTS[COUNTRY]) ||
+			        ISFILTERED(FACT_USAGE_SNAPSHOTS[COUNTRY]), "Country",
+			
+			    "Company"
+			)
+		displayFolder: Calculation Helpers\Usage Context
+		lineageTag: 8c5626a0-a2df-49d8-8751-1682c13eccf5
+
+	/// Distinct active students within the selected calendar month, read from the appropriate preaggregated
+	/// geography level. Requires one month end and single grade and product contexts, defaulting to (All)
+	/// when unfiltered. Do not sum stored counts across repeated rows or overlapping product categories;
+	/// use the (All) category for totals. Distinct student counts are non-additive across geography and
+	/// periods.
+	measure 'Students Monthly' =
+			
+			VAR GeographyLevel = [Usage Geography Level]
+			VAR SelectedGrade = [Selected Usage Grade]
+			VAR SelectedProduct = [Selected Usage Product Category]
+			
+			RETURN
+			    IF(
+			        HASONEVALUE(DIM_MONTH[MON_LASTDAY]) &&
+			        NOT ISBLANK(SelectedGrade) &&
+			        NOT ISBLANK(SelectedProduct),
+			        CALCULATE(
+			            SWITCH(
+			                GeographyLevel,
+			                "School", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[SCHOOL_CNT_STUDENTS_MONTH]),
+			                "District", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS_MONTH]),
+			                "State", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[STATE_CNT_STUDENTS_MONTH]),
+			                "Country", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COUNTRY_CNT_STUDENTS_MONTH]),
+			                "Company", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COMPANY_CNT_STUDENTS_MONTH])
+			            ),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = SelectedGrade),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = SelectedProduct)
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Business Metrics\Students
+		lineageTag: 4223b8e5-59c9-4c18-b956-69756b1d517e
+
+	/// Distinct active students from July (school-year start) through the selected month end, read from the
+	/// appropriate preaggregated geography level. Requires one month end and single grade and product
+	/// contexts, defaulting to (All) when unfiltered. Do not sum stored counts across repeated rows or
+	/// overlapping product categories; use the (All) category for totals. Do not sum cumulative SYTD
+	/// snapshots across months. Distinct student counts are non-additive across geography and periods.
+	measure 'Students SYTD' =
+			
+			VAR GeographyLevel = [Usage Geography Level]
+			VAR SelectedGrade = [Selected Usage Grade]
+			VAR SelectedProduct = [Selected Usage Product Category]
+			
+			RETURN
+			    IF(
+			        HASONEVALUE(DIM_MONTH[MON_LASTDAY]) &&
+			        NOT ISBLANK(SelectedGrade) &&
+			        NOT ISBLANK(SelectedProduct),
+			        CALCULATE(
+			            SWITCH(
+			                GeographyLevel,
+			                "School", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[SCHOOL_CNT_STUDENTS]),
+			                "District", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS]),
+			                "State", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[STATE_CNT_STUDENTS]),
+			                "Country", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COUNTRY_CNT_STUDENTS]),
+			                "Company", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COMPANY_CNT_STUDENTS])
+			            ),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = SelectedGrade),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = SelectedProduct)
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Business Metrics\Students
+		lineageTag: d0a1ab4a-f920-409b-bec3-7130540aa13e
+
+	/// Student lesson launches within the selected calendar month, read from the appropriate preaggregated
+	/// geography level. Requires one month end and single grade and product contexts, defaulting to (All)
+	/// when unfiltered. Do not sum stored counts across repeated rows or overlapping product categories;
+	/// use the (All) category for totals.
+	measure 'Launches Monthly' =
+			
+			VAR GeographyLevel = [Usage Geography Level]
+			VAR SelectedGrade = [Selected Usage Grade]
+			VAR SelectedProduct = [Selected Usage Product Category]
+			
+			RETURN
+			    IF(
+			        HASONEVALUE(DIM_MONTH[MON_LASTDAY]) &&
+			        NOT ISBLANK(SelectedGrade) &&
+			        NOT ISBLANK(SelectedProduct),
+			        CALCULATE(
+			            SWITCH(
+			                GeographyLevel,
+			                "School", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[SCHOOL_STUDENTS_LAUNCHES_MONTH]),
+			                "District", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[DISTRICT_STUDENTS_LAUNCHES_MONTH]),
+			                "State", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[STATE_STUDENTS_LAUNCHES_MONTH]),
+			                "Country", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COUNTRY_STUDENTS_LAUNCHES_MONTH]),
+			                "Company", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COMPANY_STUDENTS_LAUNCHES_MONTH])
+			            ),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = SelectedGrade),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = SelectedProduct)
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Business Metrics\Launches
+		lineageTag: fc031f1f-c047-4e6a-a658-6abddff24168
+
+	/// Student lesson launches from July (school-year start) through the selected month end, read from the
+	/// appropriate preaggregated geography level. Requires one month end and single grade and product
+	/// contexts, defaulting to (All) when unfiltered. Do not sum stored counts across repeated rows or
+	/// overlapping product categories; use the (All) category for totals. Do not sum cumulative SYTD
+	/// snapshots across months.
+	measure 'Launches SYTD' =
+			
+			VAR GeographyLevel = [Usage Geography Level]
+			VAR SelectedGrade = [Selected Usage Grade]
+			VAR SelectedProduct = [Selected Usage Product Category]
+			
+			RETURN
+			    IF(
+			        HASONEVALUE(DIM_MONTH[MON_LASTDAY]) &&
+			        NOT ISBLANK(SelectedGrade) &&
+			        NOT ISBLANK(SelectedProduct),
+			        CALCULATE(
+			            SWITCH(
+			                GeographyLevel,
+			                "School", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[SCHOOL_STUDENTS_LAUNCHES]),
+			                "District", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[DISTRICT_STUDENTS_LAUNCHES]),
+			                "State", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[STATE_STUDENTS_LAUNCHES]),
+			                "Country", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COUNTRY_STUDENTS_LAUNCHES]),
+			                "Company", SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[COMPANY_STUDENTS_LAUNCHES])
+			            ),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = SelectedGrade),
+			            KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = SelectedProduct)
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Business Metrics\Launches
+		lineageTag: b7c56aee-2fd2-4c9a-9c30-1a4e9a5b9e68
+
+	/// Monthly lesson launches divided by Monthly distinct active students in matching filters using
+	/// DIVIDE. Blank when denominator is zero/blank. Engagement ratio; recompute at the requested grain,
+	/// never average or sum ratios across groups.
+	measure 'Launches per Student Monthly' =
+			
+			DIVIDE(
+			    [Launches Monthly],
+			    [Students Monthly]
+			)
+		formatString: 0.00
+		displayFolder: Business Metrics\Engagement
+		lineageTag: 41a37558-6165-4765-9152-60e0991c5fa5
+
+	/// SYTD lesson launches divided by SYTD distinct active students in matching filters using DIVIDE.
+	/// Blank when denominator is zero/blank. Engagement ratio; recompute at the requested grain, never
+	/// average or sum ratios across groups.
+	measure 'Launches per Student SYTD' =
+			
+			DIVIDE(
+			    [Launches SYTD],
+			    [Students SYTD]
+			)
+		formatString: 0.00
+		displayFolder: Business Metrics\Engagement
+		lineageTag: 70d29a90-e4b3-4e85-8e4a-6e59de817174
+
+	/// Distinct nonblank district IDs with positive preaggregated student usage in the selected month.
+	/// Requires one month end and explicitly uses the (All) grade and product categories; conflicting
+	/// product/grade filters can yield blank. Non-additive across time.
+	measure 'Active Districts Monthly' =
+			
+			IF(
+			    HASONEVALUE(DIM_MONTH[MON_LASTDAY]),
+			    CALCULATE(
+			        DISTINCTCOUNTNOBLANK(
+			            FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			        ),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = "(All)"),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = "(All)"),
+			        FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS_MONTH] > 0
+			    )
+			)
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption
+		lineageTag: e23d56ea-fc0e-40b9-845e-ed326a81b755
+
+	/// Distinct nonblank district IDs with positive preaggregated student usage since July of the selected
+	/// school year. Requires one month end and explicitly uses the (All) grade and product categories;
+	/// conflicting product/grade filters can yield blank. Non-additive across time.
+	measure 'Active Districts SYTD' =
+			
+			IF(
+			    HASONEVALUE(DIM_MONTH[MON_LASTDAY]),
+			    CALCULATE(
+			        DISTINCTCOUNTNOBLANK(
+			            FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			        ),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = "(All)"),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = "(All)"),
+			        FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS] > 0
+			    )
+			)
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption
+		lineageTag: bb611225-2a2f-45d2-a163-fddb4f3e0460
+
+	/// Districts active in the selected month but not active in the immediately preceding month (all
+	/// products and grades). July resets the comparison so all active districts count as newly active.
+	/// Measures activation/reactivation, not necessarily first-ever adoption. Requires one month.
+	measure 'Newly Active Districts' =
+			
+			VAR CurrentMonth =
+			    SELECTEDVALUE(DIM_MONTH[MON_LASTDAY])
+			
+			VAR PriorMonthEnd =
+			    EOMONTH(CurrentMonth, -1)
+			
+			VAR CurrentDistricts =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(
+			                FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			            ),
+			            NOT ISBLANK(
+			                FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			            )
+			        ),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = "(All)"),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = "(All)"),
+			        FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS_MONTH] > 0
+			    )
+			
+			VAR PreviousDistricts =
+			    CALCULATETABLE(
+			        FILTER(
+			            VALUES(
+			                FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			            ),
+			            NOT ISBLANK(
+			                FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			            )
+			        ),
+			        REMOVEFILTERS(DIM_MONTH),
+			        DIM_MONTH[MON_LASTDAY] = PriorMonthEnd,
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Grade Level] = "(All)"),
+			        KEEPFILTERS(FACT_USAGE_SNAPSHOTS[Product] = "(All)"),
+			        FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS_MONTH] > 0
+			    )
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentMonth),
+			        IF(
+			            MONTH(CurrentMonth) = 7,
+			            COALESCE(COUNTROWS(CurrentDistricts), 0),
+			            COALESCE(
+			                COUNTROWS(
+			                    EXCEPT(CurrentDistricts, PreviousDistricts)
+			                ),
+			                0
+			            )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption
+		lineageTag: 6e10c83d-a758-4c4d-a484-02b4d572eefb
+
+	/// Students Monthly for the corresponding month end 12 months earlier. Same geography, grade, product,
+	/// single-month and aggregation restrictions as Students Monthly.
+	measure 'Students Monthly PY' =
+			
+			CALCULATE([Students Monthly], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\Students\Prior Year
+		lineageTag: 0d002da2-5513-4165-87f3-458b5726d797
+
+	/// Students SYTD for the corresponding month end 12 months earlier. Same geography, grade, product,
+	/// single-month and aggregation restrictions as Students SYTD.
+	measure 'Students SYTD PY' =
+			
+			CALCULATE([Students SYTD], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\Students\Prior Year
+		lineageTag: 6e4f3fae-0364-413a-9c4e-0f570ba7a7b4
+
+	/// Launches Monthly for the corresponding month end 12 months earlier. Same geography, grade, product,
+	/// single-month and aggregation restrictions as Launches Monthly.
+	measure 'Launches Monthly PY' =
+			
+			CALCULATE([Launches Monthly], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\Launches\Prior Year
+		lineageTag: 1c46a3f1-8948-4627-95a4-fb8afb7bbc04
+
+	/// Launches SYTD for the corresponding month end 12 months earlier. Same geography, grade, product,
+	/// single-month and aggregation restrictions as Launches SYTD.
+	measure 'Launches SYTD PY' =
+			
+			CALCULATE([Launches SYTD], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\Launches\Prior Year
+		lineageTag: 860ab5be-3fb6-4b29-8de2-3ab3f6fd6551
+
+	/// Active Districts Monthly evaluated one year earlier with the same all-grade/all-product and
+	/// single-month conditions.
+	measure 'Active Districts Monthly PY' =
+			
+			CALCULATE([Active Districts Monthly], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption\Prior Year
+		lineageTag: d9689618-14cf-4312-a6d3-569ffae962ef
+
+	/// Active Districts SYTD evaluated one year earlier with the same all-grade/all-product and
+	/// single-month conditions.
+	measure 'Active Districts SYTD PY' =
+			
+			CALCULATE([Active Districts SYTD], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption\Prior Year
+		lineageTag: 44880eae-473a-4bb2-881d-793790da5bcb
+
+	/// Newly Active Districts for the month one year earlier, including the July reset; not necessarily
+	/// newly acquired customers.
+	measure 'Newly Active Districts PY' =
+			
+			CALCULATE([Newly Active Districts], 'Time Comparison'[Period] = "PY")
+		formatString: #,0
+		displayFolder: Business Metrics\District Adoption\Prior Year
+		lineageTag: 050a75eb-a916-4561-b127-55b67cc51094
+
+	/// Launches per Student SYTD at the corresponding month end one year earlier. Ratio must be recomputed
+	/// from prior-year launches and students, not summed.
+	measure 'Launches per Student SYTD PY' =
+			
+			CALCULATE([Launches per Student SYTD], 'Time Comparison'[Period] = "PY")
+		formatString: 0.00
+		displayFolder: Business Metrics\Engagement\Prior Year
+		lineageTag: 7af01396-b6f2-432c-ab12-abef0c1f85de
+
+	/// Launches per Student Monthly at the corresponding month end one year earlier. Ratio must be
+	/// recomputed from prior-year launches and students, not summed.
+	measure 'Launches per Student Monthly PY' =
+			
+			CALCULATE([Launches per Student Monthly], 'Time Comparison'[Period] = "PY")
+		formatString: 0.00
+		displayFolder: Business Metrics\Engagement\Prior Year
+		lineageTag: 6c6d7e00-62cc-43de-a060-238e612199bb
+
+	/// Formatted MM/dd/yyyy maximum Usage LOADDATE in the current filter context, intended for a report
+	/// freshness label. Returns text, not a timestamp or refresh SLA. Usage LOADDATE is derived in Power
+	/// Query: first day of the following month, except September 2026 uses September 22, 2026.
+	measure 'Last Usage Data Update' = ```
+			
+			FORMAT(MAX(FACT_USAGE_SNAPSHOTS[LOADDATE]), "MM/dd/yyyy") 
+			```
+		displayFolder: Presentation\Data Freshness
+		lineageTag: 310ae9a3-6309-4eca-8868-f74aa0e5a7ad
+
+	/// Returns the single directly filtered Grade Level, or (All) when not directly filtered. Returns blank
+	/// for multiple selected grades; the usage measures then return blank rather than summing overlapping
+	/// snapshots.
+	measure 'Selected Usage Grade' =
+			
+			IF(
+			    ISFILTERED(FACT_USAGE_SNAPSHOTS[Grade Level]),
+			    SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[Grade Level]),
+			    "(All)"
+			)
+		displayFolder: Calculation Helpers\Usage Context
+		lineageTag: aeca6803-8427-49b9-8a5b-fd160105a09f
+
+	/// Returns the single directly filtered Product, or (All) when not directly filtered. Returns blank
+	/// when multiple product values are directly selected. Product categories overlap, so do not add them
+	/// together.
+	measure 'Selected Usage Product Category' =
+			
+			IF(
+			    ISFILTERED(FACT_USAGE_SNAPSHOTS[Product]),
+			    SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[Product]),
+			    "(All)"
+			)
+		displayFolder: Calculation Helpers\Usage Context
+		lineageTag: c23292a3-ef54-49aa-a361-5aff11d0d77e
+
+	/// Text title for SYTD usage chart using selected Students or Launches and the directly filtered
+	/// district, state or country to describe the next geographic level. No numeric business meaning.
+	measure 'Usage Geography Chart Title' =
+			
+			VAR Metric =
+			    SELECTEDVALUE(
+			        RPT_USAGE_TYPE_SELECTOR[Usage Type],
+			        "Students"
+			    )
+			VAR Geography =
+			    SWITCH(
+			        TRUE(),
+			        HASONEFILTER(FACT_USAGE_SNAPSHOTS[District]),
+			            " — Schools in " &
+			            SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[District]),
+			        HASONEFILTER(FACT_USAGE_SNAPSHOTS[State]),
+			            " — Districts in " &
+			            SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[State]),
+			        HASONEFILTER(FACT_USAGE_SNAPSHOTS[Country]),
+			            " — States in " &
+			            SELECTEDVALUE(FACT_USAGE_SNAPSHOTS[Country]),
+			        " by Country"
+			    )
+			RETURN
+			    Metric & " SYTD" & Geography
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: d2d53964-a135-43ff-8eb8-438dc2dea9fe
+
+	/// Estimated nominal licensed student capacity in a single selected month; sums district capacity from
+	/// FACT_LICENSE_MONTHLY via TREATAS of district IDs in the current usage context. Monthly capacity uses
+	/// the maximum of per-SKU sums, not the sum across overlapping SKUs. Not enforced seats or active
+	/// users; not additive over time.
+	measure 'Licensed Students' =
+			
+			IF(
+			    HASONEVALUE(DIM_MONTH[MON_LASTDAY]),
+			    CALCULATE(
+			        SUM(FACT_LICENSE_MONTHLY[LICENSED_STUDENTS]),
+			        TREATAS(
+			            VALUES(
+			                FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			            ),
+			            FACT_LICENSE_MONTHLY[organization_district_id]
+			        )
+			    )
+			)
+		formatString: #,0
+		displayFolder: Business Metrics\License Capacity
+		lineageTag: 76afc1b6-d8e1-4f97-9028-28f3ea13dce4
+
+	/// Students SYTD divided by Licensed Students in the selected month and filter context. Compares
+	/// cumulative distinct active students with estimated district capacity in that month; not a literal
+	/// seat utilization count. Can exceed 100%. Blank with no denominator. Not additive.
+	measure 'License Utilization %' =
+			
+			DIVIDE(
+			    [Students SYTD],
+			    [Licensed Students]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\License Capacity
+		lineageTag: a240942b-0ea6-4677-acb1-903ea6c8fd03
+
+	/// Hex color for report conditional formatting of License Utilization %: gray when blank, purple above
+	/// 100%, green at or above 75%, amber at or above 40%, red otherwise. Presentation convention, not a
+	/// metric.
+	measure 'License Utilization Color' =
+			
+			VAR Utilization = [License Utilization %]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(Utilization), "#9CA3AF",
+			        Utilization > 1, "#8B5CF6",
+			        Utilization >= 0.75, "#16A34A",
+			        Utilization >= 0.40, "#F59E0B",
+			        "#DC2626"
+			    )
+		displayFolder: Presentation\Conditional Formatting
+		lineageTag: ff025f4d-0883-4c08-b489-58cda54e8e34
+
+	/// Estimated reached capacity capped at licensed capacity: MIN(Students SYTD, Licensed Students) when
+	/// both exist. Intended for reached/unreached composition without exceeding the nominal total. This is
+	/// not a literal count of used seats; uncapped utilization is License Utilization %.
+	measure 'Used License Capacity' =
+			
+			VAR Licensed = [Licensed Students]
+			VAR Active = [Students SYTD]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Licensed)
+			            && NOT ISBLANK(Active),
+			        MIN(Active, Licensed)
+			    )
+		formatString: 0
+		displayFolder: Business Metrics\License Capacity
+		lineageTag: 92e5224a-8c9d-422f-930b-b42d2b4de3b3
+
+	/// Estimated remaining unreached capacity: MAX(0, Licensed Students minus Students SYTD) when both
+	/// exist. Paired with Used License Capacity to partition estimated licensed capacity; not an exact
+	/// count of unused licenses.
+	measure 'Unused License Capacity' =
+			
+			VAR Licensed = [Licensed Students]
+			VAR Active = [Students SYTD]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Licensed)
+			            && NOT ISBLANK(Active),
+			        MAX(0, Licensed - Active)
+			    )
+		formatString: 0
+		displayFolder: Business Metrics\License Capacity
+		lineageTag: b6abc89e-3ee3-4887-8484-94daf3364c90
+
+	/// License Utilization % at the corresponding month end one year earlier with the same context,
+	/// capacity scope and ratio limitations.
+	measure 'License Utilization % PY' =
+			
+			CALCULATE([License Utilization %], 'Time Comparison'[Period] = "PY")
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Business Metrics\License Capacity\Prior Year
+		lineageTag: aa396fd5-3e39-425f-ae45-e9930085aeae
+
+	/// Source file name used for usage snapshot traceability.
+	column 'Source.Name'
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: e3d942dd-4572-4157-82c1-8c14f36da8d9
+		summarizeBy: none
+		sourceColumn: Source.Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Month-end snapshot date related to DIM_MONTH[MON_LASTDAY].
+	column MON_LASTDAY
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 4d8d5000-00eb-42f0-8bea-267d67c11427
+		summarizeBy: none
+		sourceColumn: MON_LASTDAY
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Source reporting year-month key. Not a numeric measure.
+	column MON_YEAR
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 793357b8-f1bc-422a-9a8c-5ad2cd023384
+		summarizeBy: sum
+		sourceColumn: MON_YEAR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Usage geography country from the platform snapshot, not necessarily account billing country.
+	column COUNTRY
+		dataType: string
+		lineageTag: 106d276e-0045-4a74-a5e5-9c59a87786a9
+		summarizeBy: none
+		sourceColumn: COUNTRY
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source usage state/province code; used by the calculated State display column.
+	column STATE_PROVINCE_CODE
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: afb88a2c-434e-402b-ab3c-a504e4b66c8c
+		summarizeBy: none
+		sourceColumn: STATE_PROVINCE_CODE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Platform organization district identifier; active relationship to DIM_ACCOUNT[ACCOUNT_ID] and used
+	/// to filter district capacity.
+	column ORGANIZATION_DISTRICT_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 26ce6299-3902-4df3-8fce-662e59b38ce1
+		summarizeBy: none
+		sourceColumn: ORGANIZATION_DISTRICT_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Platform organization school identifier; school account relationship is inactive. School display
+	/// name uses the existing model lookup.
+	column ORGANIZATION_SCHOOL_ID
+		dataType: string
+		isHidden
+		displayFolder: Hidden
+		lineageTag: 65da245f-aad3-43d1-8312-cb16c93f228e
+		summarizeBy: none
+		sourceColumn: ORGANIZATION_SCHOOL_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product-category segmentation. A lesson can belong to multiple categories, so categories overlap;
+	/// (All) is a separately precomputed overall usage category. Select one value or use (All), not sums of
+	/// products.
+	column Product
+		dataType: string
+		lineageTag: 8e130c1c-9e85-49bc-8cca-4e0111dad6d7
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Grade segmentation of the usage snapshot. (All) is the separately precomputed all-grade category.
+	/// The governed usage measures require a single grade context.
+	column 'Grade Level'
+		dataType: string
+		lineageTag: 8d41eb7c-ce87-413e-84aa-eaf9451792c4
+		summarizeBy: none
+		sourceColumn: Grade Level
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students school-year-to-date from July at school geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column SCHOOL_CNT_STUDENTS
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 9f425ae4-1c7f-4646-9426-a859e6c9ce98
+		summarizeBy: sum
+		sourceColumn: SCHOOL_CNT_STUDENTS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches school-year-to-date from July at school geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column SCHOOL_STUDENTS_LAUNCHES
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: c0f3a0d7-bc73-4013-8c5c-2ccfc6526200
+		summarizeBy: sum
+		sourceColumn: SCHOOL_STUDENTS_LAUNCHES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students school-year-to-date from July at district geography for a
+	/// product and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use
+	/// the appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column DISTRICT_CNT_STUDENTS
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 3247d3d1-5ca3-48a5-990c-b14c627db2b2
+		summarizeBy: sum
+		sourceColumn: DISTRICT_CNT_STUDENTS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches school-year-to-date from July at district geography for a
+	/// product and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use
+	/// the appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column DISTRICT_STUDENTS_LAUNCHES
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: f9c8b19c-5a7c-4fe2-a945-414cd03df8ff
+		summarizeBy: sum
+		sourceColumn: DISTRICT_STUDENTS_LAUNCHES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students school-year-to-date from July at state geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column STATE_CNT_STUDENTS
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: b58d037f-c0de-4fa9-8a71-673106185456
+		summarizeBy: sum
+		sourceColumn: STATE_CNT_STUDENTS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches school-year-to-date from July at state geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column STATE_STUDENTS_LAUNCHES
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 7760dc48-cc39-4670-afc4-2e387bd1b4db
+		summarizeBy: sum
+		sourceColumn: STATE_STUDENTS_LAUNCHES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students school-year-to-date from July at country geography for a
+	/// product and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use
+	/// the appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COUNTRY_CNT_STUDENTS
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 3d052a25-7a21-4149-9cd7-fa201258dc74
+		summarizeBy: sum
+		sourceColumn: COUNTRY_CNT_STUDENTS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches school-year-to-date from July at country geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COUNTRY_STUDENTS_LAUNCHES
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 56df3e63-66b4-4be1-a57b-636da6b51f2e
+		summarizeBy: sum
+		sourceColumn: COUNTRY_STUDENTS_LAUNCHES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students school-year-to-date from July at company geography for a
+	/// product and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use
+	/// the appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COMPANY_CNT_STUDENTS
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 6fdd5a9a-88c0-4ee3-a43e-79cf68670796
+		summarizeBy: sum
+		sourceColumn: COMPANY_CNT_STUDENTS
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches school-year-to-date from July at company geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COMPANY_STUDENTS_LAUNCHES
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: f49658c0-6bce-475d-995c-0d7822434a63
+		summarizeBy: sum
+		sourceColumn: COMPANY_STUDENTS_LAUNCHES
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students within the selected month at school geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column SCHOOL_CNT_STUDENTS_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 268d99cf-3a9d-48ff-b550-0c1844abc3f9
+		summarizeBy: sum
+		sourceColumn: SCHOOL_CNT_STUDENTS_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches within the selected month at school geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column SCHOOL_STUDENTS_LAUNCHES_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 3eee8e0c-6a72-402b-acbb-260d4600d081
+		summarizeBy: sum
+		sourceColumn: SCHOOL_STUDENTS_LAUNCHES_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students within the selected month at district geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column DISTRICT_CNT_STUDENTS_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: a6c8e407-0c6c-4c35-a0a6-8247d668f51e
+		summarizeBy: sum
+		sourceColumn: DISTRICT_CNT_STUDENTS_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches within the selected month at district geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column DISTRICT_STUDENTS_LAUNCHES_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 41b5c3c1-9068-4f36-891c-b79301bb9b16
+		summarizeBy: sum
+		sourceColumn: DISTRICT_STUDENTS_LAUNCHES_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students within the selected month at state geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column STATE_CNT_STUDENTS_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 6922b2f8-0d81-4872-af24-6abf0b4637b4
+		summarizeBy: sum
+		sourceColumn: STATE_CNT_STUDENTS_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches within the selected month at state geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column STATE_STUDENTS_LAUNCHES_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: cf692fbf-c1ba-4da6-bde7-76c2054bd6d1
+		summarizeBy: sum
+		sourceColumn: STATE_STUDENTS_LAUNCHES_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students within the selected month at country geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COUNTRY_CNT_STUDENTS_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 3fa26d73-ba0f-4b6a-bf3e-f400557e22d7
+		summarizeBy: sum
+		sourceColumn: COUNTRY_CNT_STUDENTS_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches within the selected month at country geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COUNTRY_STUDENTS_LAUNCHES_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 75eae521-9a9f-4d51-b2de-335a0f9550b5
+		summarizeBy: sum
+		sourceColumn: COUNTRY_STUDENTS_LAUNCHES_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed distinct active students within the selected month at company geography for a product
+	/// and grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COMPANY_CNT_STUDENTS_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 2ffaa8cf-9bf1-4803-a9ed-11b681650214
+		summarizeBy: sum
+		sourceColumn: COMPANY_CNT_STUDENTS_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Precomputed student lesson launches within the selected month at company geography for a product and
+	/// grade context. Values may repeat across lower-grain snapshot rows; do not use SUM. Use the
+	/// appropriate explicit usage measure and (All) for totals across overlapping categories.
+	column COMPANY_STUDENTS_LAUNCHES_MONTH
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Hidden
+		lineageTag: 1e707dd3-582e-4f9f-8113-999cb3551d01
+		summarizeBy: sum
+		sourceColumn: COMPANY_STUDENTS_LAUNCHES_MONTH
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated usage geography state or province code copied from STATE_PROVINCE_CODE.
+	column State =
+			
+			FACT_USAGE_SNAPSHOTS[STATE_PROVINCE_CODE]
+		displayFolder: Business Attributes\Geography
+		lineageTag: d912317b-ff1d-43a9-ac53-fc9fefe5e47a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated school district display name looked up by ORGANIZATION_DISTRICT_ID against
+	/// DIM_ACCOUNT[ACCOUNT_ID]; Unknown when the nonblank ID has no matching name.
+	column District =
+			
+			VAR DistrictID =
+			    FACT_USAGE_SNAPSHOTS[ORGANIZATION_DISTRICT_ID]
+			VAR DistrictName =
+			    LOOKUPVALUE(
+			        DIM_ACCOUNT[NAME],
+			        DIM_ACCOUNT[ACCOUNT_ID],
+			        DistrictID
+			    )
+			VAR DistrictState = FACT_USAGE_SNAPSHOTS[State]
+			RETURN
+			    IF(
+			        NOT ISBLANK(DistrictID),
+			        COALESCE(DistrictName, "Unknown")
+			    )
+		displayFolder: Business Attributes\Geography
+		lineageTag: 9d0c9e76-372b-4d3d-a2fd-7406ffdfcdf3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated school display name for nonblank school ID using the existing RELATED account lookup,
+	/// with Unknown fallback. Hidden technical hierarchy column; review lookup semantics against the active
+	/// district relationship.
+	column School =
+			
+			VAR SchoolID =
+			    FACT_USAGE_SNAPSHOTS[ORGANIZATION_SCHOOL_ID]
+			RETURN
+			    IF(
+			        NOT ISBLANK(SchoolID),
+			        COALESCE(RELATED(DIM_ACCOUNT[NAME]), "Unknown")
+			    )
+		isHidden
+		displayFolder: Business Attributes\Geography
+		lineageTag: 75be416d-d2b5-4112-a8a4-3f002c6d2804
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Derived snapshot availability date: first day of the month after MON_LASTDAY, except September 2026
+	/// uses September 22, 2026. This is not a measured refresh timestamp.
+	column LOADDATE
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		displayFolder: Hidden
+		lineageTag: 5470f999-dc0d-4b2e-97d0-bdb0a7f1de40
+		summarizeBy: none
+		sourceColumn: LOADDATE
+
+		variation Variation
+			isDefault
+			relationship: ed8f4ebd-8e23-4898-9819-b9a0f3b11f4d
+			defaultHierarchy: LocalDateTable_a79c63e2-88e1-400b-bbf4-fd7c62597351.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Drill path from country to state/province, district and school. Use scope-aware usage measures
+	/// rather than summing children.
+	hierarchy 'Usage Geography'
+		lineageTag: f9844de6-ac43-4052-8f43-8f3aa3d4f663
+
+		level Country
+			lineageTag: 701f97fe-0c78-4070-a616-731128b4af30
+			column: COUNTRY
+
+		level State
+			lineageTag: 2f6be852-7be5-4fff-a629-185df9322a39
+			column: State
+
+		level District
+			lineageTag: 79f172c3-417b-49fc-a372-e7020bc7174b
+			column: District
+
+		level School
+			lineageTag: 5dbe1767-8638-4517-bddc-d2b4c8b807dc
+			column: School
+
+	partition FACT_USAGE_SNAPSHOTS = m
+		mode: import
+		source =
+				let
+				    Source = Folder.Files("C:\Kate\Projects\PowerBI\Data\fact_students_usage_monthly_snapshots\_data"),
+				    #"Filtered Hidden Files1" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File (2)", each #"Transform File (2)"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File (2)"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File (2)", Table.ColumnNames(#"Transform File (2)"(#"Sample File (2)"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"MON_LASTDAY", type date}, {"MON_YEAR", Int64.Type}, {"COUNTRY", type text}, {"STATE_PROVINCE_CODE", type text}, {"ORGANIZATION_DISTRICT_ID", type text}, {"ORGANIZATION_SCHOOL_ID", type text}, {"PRODUCT_CATEGORY", type text}, {"GRADE_LEVEL", type text}, {"SCHOOL_CNT_STUDENTS", Int64.Type}, {"SCHOOL_STUDENTS_LAUNCHES", Int64.Type}, {"DISTRICT_CNT_STUDENTS", Int64.Type}, {"DISTRICT_STUDENTS_LAUNCHES", Int64.Type}, {"STATE_CNT_STUDENTS", Int64.Type}, {"STATE_STUDENTS_LAUNCHES", Int64.Type}, {"COUNTRY_CNT_STUDENTS", Int64.Type}, {"COUNTRY_STUDENTS_LAUNCHES", Int64.Type}, {"COMPANY_CNT_STUDENTS", Int64.Type}, {"COMPANY_STUDENTS_LAUNCHES", Int64.Type}, {"SCHOOL_CNT_STUDENTS_MONTH", Int64.Type}, {"SCHOOL_STUDENTS_LAUNCHES_MONTH", Int64.Type}, {"DISTRICT_CNT_STUDENTS_MONTH", Int64.Type}, {"DISTRICT_STUDENTS_LAUNCHES_MONTH", Int64.Type}, {"STATE_CNT_STUDENTS_MONTH", Int64.Type}, {"STATE_STUDENTS_LAUNCHES_MONTH", Int64.Type}, {"COUNTRY_CNT_STUDENTS_MONTH", Int64.Type}, {"COUNTRY_STUDENTS_LAUNCHES_MONTH", Int64.Type}, {"COMPANY_CNT_STUDENTS_MONTH", Int64.Type}, {"COMPANY_STUDENTS_LAUNCHES_MONTH", Int64.Type}}),
+				  #"Added custom" = Table.TransformColumnTypes(Table.AddColumn(#"Changed Type", "LOADDATE", each if Date.From([MON_LASTDAY]) = #date(2026, 9, 30)
+				then #date(2026, 9, 22)
+				else Date.AddDays(Date.From([MON_LASTDAY]), 1)), {{"LOADDATE", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added custom",{{"PRODUCT_CATEGORY", "Product"}, {"GRADE_LEVEL", "Grade Level"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

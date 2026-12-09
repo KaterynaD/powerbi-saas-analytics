@@ -1,0 +1,103 @@
+/// SaaS business performance semantic model for recurring revenue, bookings, customer activity, product
+/// adoption, engagement and estimated district licensed capacity. Business Metrics are scenario- and
+/// grain-aware; Calculation Helpers implement context resolution; Presentation measures support report
+/// interaction and must not be treated as independent business metrics.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Transform File from data_'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from data_\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from _data'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Transform File from _data\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform file from dim_arr_audit'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 'Transform file from dim_arr_audit\Helper queries (2)'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["FACT_ARR","Sample File","Parameter1","Transform Sample File","Transform File","FACT_USAGE_SNAPSHOTS","Sample File (2)","Parameter2","Transform Sample File (2)","Transform File (2)","DIM_MONTH","DIM_ACCOUNT","FACT_BOOKING","FACT_LICENSE_ORDER","FACT_LICENSE_MONTHLY","DIM_ARR_ISSUE","DIM_ARR_AUDIT","Sample file (3)","Parameter","Transform Sample file (3)","Transform file (3)"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","CalcGroup","DaxQueryView_Desktop","DevMode"]
+
+ref table FACT_ARR
+ref table DateTableTemplate_7654227a-685b-47ad-90de-dc79c25c3196
+ref table LocalDateTable_4ae3db2d-bcf3-4156-acc0-3a81c0d43042
+ref table LocalDateTable_5a81fe5b-e3c6-4be9-8c21-7f7cef882b33
+ref table LocalDateTable_b1e13d14-afb7-4a4b-8e70-e3c582ef5f1e
+ref table LocalDateTable_9b0558a6-cf65-4006-b13c-87c70dd25a9f
+ref table LocalDateTable_6a35a88a-6809-4de2-b67f-d1ff0b33f75d
+ref table LocalDateTable_215844df-3805-4fa0-bc36-effdf4ec6077
+ref table LocalDateTable_51f0912c-54a1-4fd4-8c51-984ce24f7a9b
+ref table FACT_USAGE_SNAPSHOTS
+ref table DIM_MONTH
+ref table LocalDateTable_391da68d-11d0-4c70-aa29-786c940b78f5
+ref table LocalDateTable_682ced8c-5a13-4309-8a85-7d1a5bd4d207
+ref table LocalDateTable_9e22b6a2-8eda-41a1-9342-3300b0cfbafe
+ref table LocalDateTable_cd326e06-3efb-4ca5-ac27-33f91be32db5
+ref table LocalDateTable_5577ab9d-5799-435d-a97e-bf4d5895185a
+ref table LocalDateTable_827bfa88-5763-4219-95ff-c1d021dfd4ce
+ref table LocalDateTable_6d05943e-7d48-4696-b7d6-3238e1bf1ee9
+ref table LocalDateTable_99b070b0-9b77-413d-8f28-1cf7cb54159f
+ref table LocalDateTable_fb510767-dce3-4747-bb62-3442c91ef271
+ref table LocalDateTable_0aa02b41-fd2b-462f-9c10-35f846b9b660
+ref table LocalDateTable_acbf0e3b-644f-4634-8e26-70a33dfabf8d
+ref table LocalDateTable_4a310566-539a-4602-bd29-fefa838a4a8b
+ref table LocalDateTable_266c7dbc-e20e-49b5-a7a7-6a5707e96d61
+ref table LocalDateTable_3a688baf-c9cb-42a1-9f6d-ceadee4dd838
+ref table LocalDateTable_c6b9d96f-749a-447c-92cc-a0accf50b81f
+ref table LocalDateTable_4e9e2389-10ec-4ad5-8a42-867da7ba044e
+ref table LocalDateTable_3b635d59-e660-4aca-8a8f-f7289ddaf219
+ref table LocalDateTable_78521199-3cab-4ad1-8c63-dbe1d28e85d2
+ref table LocalDateTable_8313123a-0a28-4bb9-b268-557101e4ff8c
+ref table LocalDateTable_6e4f1c80-2a02-4ebc-9cc7-4b170fdaf63d
+ref table LocalDateTable_ba95a832-c368-445c-b57f-dfce42ab7ea2
+ref table LocalDateTable_78063ebe-d2dd-48a7-8142-2c20cd6575b4
+ref table LocalDateTable_ab1a8523-0f6c-460e-ad0e-c835b25959cc
+ref table LocalDateTable_332f0824-5525-4cf0-b7ae-b1e2e7b8d26a
+ref table LocalDateTable_60ca9937-4755-4366-b396-2136fe47d11f
+ref table LocalDateTable_0e073364-8659-415c-8523-3291cfdf5848
+ref table DIM_ACCOUNT
+ref table FACT_BOOKING
+ref table LocalDateTable_151390f1-0962-481d-a636-c4f19bcb99a6
+ref table 'Time Comparison'
+ref table RPT_ARR_WATERFALL
+ref table LocalDateTable_a79c63e2-88e1-400b-bbf4-fd7c62597351
+ref table RPT_ARR_TYPE_SELECTOR
+ref table RPT_USAGE_TYPE_SELECTOR
+ref table FACT_LICENSE_ORDER
+ref table FACT_LICENSE_MONTHLY
+ref table RPT_ADOPTION_CATEGORY
+ref table RPT_TOP
+ref table RPT_GEOGRAPHIC_FINANCE_METRIC
+ref table DIM_ARR_ISSUE
+ref table LocalDateTable_f628893b-6619-47f3-8eb6-dd346e0ba6ca
+ref table DIM_ARR_AUDIT
+ref table LocalDateTable_8a658f90-c50f-4588-8a4b-fbf269fdec1a
+ref table RPT_ROLLING_MONTH_AXIS
+ref table LocalDateTable_06871b8f-53c6-4350-8deb-52be608edaad
+
+ref cultureInfo en-US
+

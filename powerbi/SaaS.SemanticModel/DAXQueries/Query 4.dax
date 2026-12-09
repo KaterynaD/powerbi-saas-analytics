@@ -1,0 +1,18 @@
+EVALUATE
+CALCULATETABLE(
+    DISTINCT(
+        SELECTCOLUMNS(
+            FACT_USAGE_SNAPSHOTS,
+            "STATE_CNT_STUDENTS",
+            FACT_USAGE_SNAPSHOTS[STATE_CNT_STUDENTS],
+			            "SCHOOL_CNT_STUDENTS",
+            FACT_USAGE_SNAPSHOTS[SCHOOL_CNT_STUDENTS],
+			            "DISTRICT_CNT_STUDENTS",
+            FACT_USAGE_SNAPSHOTS[DISTRICT_CNT_STUDENTS]			
+        )
+    ),
+    DIM_MONTH[MON_YEAR] = 202609,
+    FACT_USAGE_SNAPSHOTS[Product] = "(All)",
+    FACT_USAGE_SNAPSHOTS[Grade Level] = "(All)",
+    DIM_ACCOUNT[NAME] = "E**** H****** Middle School"
+)

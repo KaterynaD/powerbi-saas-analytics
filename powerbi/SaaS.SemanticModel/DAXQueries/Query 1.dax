@@ -1,0 +1,64 @@
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        FACT_ARR[ARR_TYPE],
+        "ARR Amount", SUM(FACT_ARR[ARR_AMOUNT]),
+        "Row Count", COUNTROWS(FACT_ARR)
+    ),
+    FACT_ARR[MON_LASTDAY] = DATE(2026, 9, 30),
+    FACT_ARR[RECORD_TYPE] = "ARR",
+    FACT_ARR[ARR_ACTIVATION_DATE] <= TODAY(),
+    FACT_ARR[ARR_DEACTIVATION_DATE] >= TODAY()
+)
+ORDER BY FACT_ARR[ARR_TYPE]
+
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    DIM_MONTH[MON_YEAR],
+    TREATAS({202609}, DIM_MONTH[MON_YEAR]),
+    "Preliminary ARR", [Preliminary ARR],
+    "Backdated ARR", [Backdated ARR],
+    "True ARR", [True ARR]
+)
+
+EVALUATE
+CALCULATETABLE(
+    DISTINCT(FACT_ARR[BUCKET]),
+    FACT_ARR[RECORD_TYPE] IN {
+       "ARR-MonthlyAdded"
+        --"ARR-MonthlyReduced"
+    }
+)
+ORDER BY FACT_ARR[BUCKET]
+
+
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    FACT_ARR[BUCKET],
+    TREATAS(
+        {"Preliminary"},
+        FACT_ARR[ARR_TYPE]
+    ),
+    TREATAS(
+        {"ARR-MonthlyReduced"},
+        FACT_ARR[RECORD_TYPE]
+    ),
+    "Min ARR", MIN(FACT_ARR[ARR_AMOUNT]),
+    "Max ARR", MAX(FACT_ARR[ARR_AMOUNT]),
+    "Total ARR", SUM(FACT_ARR[ARR_AMOUNT])
+)
+ORDER BY FACT_ARR[BUCKET]
+
+EVALUATE
+SUMMARIZE(
+    FILTER(
+        FACT_ARR,
+        FACT_ARR[ARR_TYPE] = "Preliminary"
+            && LEFT(FACT_ARR[BUCKET], 8) = "Starting"
+    ),
+    FACT_ARR[RECORD_TYPE],
+    FACT_ARR[BUCKET]
+)
+

@@ -1,0 +1,130 @@
+createOrReplace
+
+	table FACT_BOOKING
+		lineageTag: 3345be35-08e1-4eaf-a94d-b683e7653859
+
+		column RECORD_TYPE
+			dataType: string
+			lineageTag: 0bb3b4d7-4a28-421b-8b5b-ce0249081a2b
+			summarizeBy: none
+			sourceColumn: RECORD_TYPE
+
+			annotation SummarizationSetBy = Automatic
+
+		column MON_YEAR
+			dataType: double
+			lineageTag: 242be056-eead-4e64-b3bb-5042e8ba6752
+			summarizeBy: sum
+			sourceColumn: MON_YEAR
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column MON_LASTDAY
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 9ac10fa7-4672-46e2-9aca-63524e76cd7d
+			summarizeBy: none
+			sourceColumn: MON_LASTDAY
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column FISCALYEAR
+			dataType: string
+			lineageTag: eb4f4bc8-ae2d-4ed2-8438-464af72ff527
+			summarizeBy: none
+			sourceColumn: FISCALYEAR
+
+			annotation SummarizationSetBy = Automatic
+
+		column FISCALYEAR_MON
+			dataType: double
+			lineageTag: d5e9969f-ee5f-4df5-962e-27af3694e9a2
+			summarizeBy: sum
+			sourceColumn: FISCALYEAR_MON
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column ACCOUNT_ID
+			dataType: string
+			lineageTag: 9c5b074a-0942-4787-b200-04f5825d3f9d
+			summarizeBy: none
+			sourceColumn: ACCOUNT_ID
+
+			annotation SummarizationSetBy = Automatic
+
+		column OPPORTUNITY_ID
+			dataType: string
+			lineageTag: 748c06b2-bdf1-40cd-b5e4-6c62b285fb14
+			summarizeBy: none
+			sourceColumn: OPPORTUNITY_ID
+
+			annotation SummarizationSetBy = Automatic
+
+		column SFDC_PRODUCT_ID
+			dataType: string
+			lineageTag: de538cc8-fbc9-43dd-b6ad-aeda5bed9a24
+			summarizeBy: none
+			sourceColumn: SFDC_PRODUCT_ID
+
+			annotation SummarizationSetBy = Automatic
+
+		column BUCKET
+			dataType: string
+			lineageTag: 87bd79e2-aa40-4885-b7a8-0aef2c5e985f
+			summarizeBy: none
+			sourceColumn: BUCKET
+
+			annotation SummarizationSetBy = Automatic
+
+		column BUCKET_SFDC
+			dataType: string
+			lineageTag: 3499df08-fb9f-41d2-bf00-bb460c8c57b7
+			summarizeBy: none
+			sourceColumn: BUCKET_SFDC
+
+			annotation SummarizationSetBy = Automatic
+
+		column TOTAL_PRICE
+			dataType: double
+			lineageTag: 6d3969a5-ae61-41be-9bd6-598ecf08b915
+			summarizeBy: sum
+			sourceColumn: TOTAL_PRICE
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column LOADDATE
+			dataType: dateTime
+			formatString: General Date
+			lineageTag: acc21093-e329-4d0a-92f5-ff5565b75c41
+			summarizeBy: none
+			sourceColumn: LOADDATE
+
+			variation Variation
+				isDefault
+				relationship: 667bf786-fad2-444f-a919-d06027fcb1df
+				defaultHierarchy: LocalDateTable_151390f1-0962-481d-a636-c4f19bcb99a6.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+		partition FACT_BOOKING = m
+			mode: import
+			source =
+					let
+					    FACT_BOOKING = Parquet.Document(
+					        File.Contents(
+					            "C:\Kate\Projects\PowerBI\Data\fact_booking\_data\data_01c8c9a9-030a-24ff-0012-e4b200194376_0_0_0.snappy.parquet"
+					        )
+					    )
+					in
+					    FACT_BOOKING
+
+		annotation PBI_ResultType = Table
+

@@ -1,0 +1,251 @@
+/// Disconnected report-control table for switching among Preliminary, Backdated and True ARR scenarios
+/// and their associated customer indicators and waterfall values. Selector measures are presentation
+/// interfaces; use explicit scenario metrics for governed analysis.
+table RPT_ARR_TYPE_SELECTOR
+	lineageTag: 542a1073-d575-4d49-a553-467618b3a9dd
+
+	/// Returns Preliminary, Backdated or True ARR from the ARR Type Selector, with Preliminary as the
+	/// fallback. Report-facing switch; use an explicit scenario-specific business measure for governed
+	/// analysis.
+	measure 'Selected ARR' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    ),
+			    "Preliminary", [Preliminary ARR],
+			    "Backdated", [Backdated ARR],
+			    "True", [True ARR]
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: 976e7670-5154-4a19-9feb-6c766ec27850
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Text concatenating the selected scenario (or None) and ARR for use in dynamic report titles.
+	measure 'Selected ARR Type Text' =
+			
+			SELECTEDVALUE(
+			    RPT_ARR_TYPE_SELECTOR[ARR Type],
+			    "None"
+			) & " ARR"
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: 7ea7cd82-db23-4016-b1cb-1aff6e0e2cb2
+
+	/// Returns the prior-year ARR measure selected by the ARR Type Selector, with Preliminary as the
+	/// fallback. Report-facing switch; use an explicit scenario-specific business measure for governed
+	/// analysis.
+	measure 'Selected ARR PY' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    ),
+			    "Preliminary", [Preliminary ARR PY],
+			    "Backdated", [Backdated ARR PY],
+			    "True", [True ARR PY]
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: b10bfae0-bcaf-4f67-bc4a-33a5c520ddc7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Returns scenario-specific distinct customers selected by the ARR Type Selector, defaulting to
+	/// Preliminary. Report-facing switch; use an explicit scenario-specific business measure for governed
+	/// analysis.
+	measure 'Selected Customers' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    ),
+			    "Preliminary", [Preliminary Customers],
+			    "Backdated", [Backdated Customers],
+			    "True", [True Customers]
+			)
+		formatString: 0
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: 779e9b59-4b08-48c7-91be-a130f2965577
+
+	/// Text concatenating the selected scenario (or None) and Customers for use in dynamic report titles.
+	measure 'Selected ARR Customers Text' =
+			
+			SELECTEDVALUE(
+			    RPT_ARR_TYPE_SELECTOR[ARR Type],
+			    "None"
+			) & " Customers"
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: d608974a-38a8-4787-adf5-d1ba9a52b3b5
+
+	/// Returns the prior-year scenario-specific customer count selected by the ARR Type Selector,
+	/// defaulting to Preliminary. Report-facing switch; use an explicit scenario-specific business measure
+	/// for governed analysis.
+	measure 'Selected Customers PY' =
+			
+			SWITCH(
+			    SELECTEDVALUE(
+			        RPT_ARR_TYPE_SELECTOR[ARR Type],
+			        "Preliminary"
+			    ),
+			    "Preliminary", [Preliminary Customers PY],
+			    "Backdated", [Backdated Customers PY],
+			    "True", [True Customers PY]
+			)
+		formatString: 0
+		displayFolder: Presentation\Metric Selectors
+		lineageTag: 4c8c9096-7da1-4774-8dbe-2781f65a0029
+
+	/// Waterfall-axis measure requiring one month end and one ARR scenario. Returns prior-month starting
+	/// ARR, monthly additions/reductions by selected movement bucket, or signed placeholder ARR for price
+	/// increases and downsells. Includes a Renewal branch although current ARR_WATERFALL axis omits
+	/// Renewal. Not a standalone governed ARR amount or movement metric.
+	measure 'Selected ARR Waterfall' =
+			
+			VAR SelectedType =
+			    SELECTEDVALUE(RPT_ARR_TYPE_SELECTOR[ARR Type])
+			
+			VAR CurrentMonth =
+			    SELECTEDVALUE(DIM_MONTH[MON_LASTDAY])
+			
+			VAR CurrentBucket =
+			    SELECTEDVALUE(RPT_ARR_WATERFALL[Bucket])
+			
+			VAR PlaceholderARR =
+			    CALCULATE(
+			        SUM(FACT_ARR[ARR_AMOUNT]),
+			        FACT_ARR[ARR_TYPE] = SelectedType,
+			        FACT_ARR[RECORD_TYPE] = "ARR",
+			        FACT_ARR[BUCKET] IN {
+			            "Placeholder for Price Increase or Downsell: ARR",
+			            "Placeholder for Price Increase or Downsell: Biz Dev"
+			        }
+			    )
+			
+			RETURN
+			IF(
+			    NOT ISBLANK(CurrentMonth) &&
+			    NOT ISBLANK(SelectedType),
+			    SWITCH(
+			        CurrentBucket,
+			
+			        "Starting ARR",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR",
+			                REMOVEFILTERS(DIM_MONTH),
+			                DIM_MONTH[MON_LASTDAY] =
+			                    EOMONTH(CurrentMonth, -1)
+			            ),
+			
+			        "New Business",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR-MonthlyAdded",
+			                FACT_ARR[BUCKET] IN {
+			                    "New Business: ARR",
+			                    "New Business: Biz Dev"
+			                }
+			            ),
+			
+			        "Renewal",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR-MonthlyAdded",
+			                FACT_ARR[BUCKET] IN {
+			                    "Renewal: ARR",
+			                    "Renewal: Biz Dev",
+			                    "Reseller ARR Renewal"
+			                }
+			            ),
+			
+			        "Upsell",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR-MonthlyAdded",
+			                FACT_ARR[BUCKET] IN {
+			                    "Upsell: ARR",
+			                    "Upsell: Biz Dev",
+			                    "Reseller ARR Upsell"
+			                }
+			            ),
+			
+			        "Price Increase",
+			            IF(PlaceholderARR > 0, PlaceholderARR, BLANK()),
+			
+			        "Downsell",
+			            IF(PlaceholderARR < 0, PlaceholderARR, BLANK()),
+			
+			        "Cancellation",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR-MonthlyReduced",
+			                FACT_ARR[BUCKET] IN {
+			                    "Cancellation: ARR",
+			                    "Cancellation: Biz Dev"
+			                }
+			            ),
+			
+			        "Expired",
+			            CALCULATE(
+			                SUM(FACT_ARR[ARR_AMOUNT]),
+			                FACT_ARR[ARR_TYPE] = SelectedType,
+			                FACT_ARR[RECORD_TYPE] = "ARR-MonthlyReduced",
+			                FACT_ARR[BUCKET] IN {
+			                    "Expired: ARR",
+			                    "Expired: Biz Dev"
+			                }
+			            ),
+			
+			        BLANK()
+			    )
+			)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Presentation\Visual Helpers
+		lineageTag: 2df00a2c-4bbc-480c-9272-b8bbdb7b3186
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Text concatenating the selected scenario (or None) and Retention for use in dynamic report titles.
+	measure 'Selected ARR Retention Text' =
+			
+			SELECTEDVALUE(
+			    RPT_ARR_TYPE_SELECTOR[ARR Type],
+			    "None"
+			) & " Retention"
+		displayFolder: Presentation\Dynamic Titles
+		lineageTag: 891e780c-e77b-46d1-9208-f6b277facbaf
+
+	/// Scenario selector (Preliminary, Backdated, True) for report switching, not fact ARR_TYPE.
+	column 'ARR Type'
+		displayFolder: Presentation\Parameters
+		lineageTag: c93fe56c-cf16-4c01-ae9d-7d8ef39dd6ba
+		summarizeBy: none
+		sourceColumn: [Metric]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RPT_ARR_TYPE_SELECTOR = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Metric", STRING,
+				    {
+				        {"Preliminary"},
+				        {"Backdated"},
+				        {"True"}
+				    }
+				)
+
+	annotation PBI_Id = 2b42aba2b2794152ab8da56355c65f07
+
